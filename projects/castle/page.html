@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>奇幻童话城堡 · 上海迪士尼</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;width:100%}body{margin:0;overflow:hidden;--ink:#503929;--bronze:#986327;--panel:#fff9e9e8;--line:#ac814452;color:var(--ink);font:15px "Songti SC","Noto Serif CJK SC",SimSun,serif;background:radial-gradient(ellipse at 48% 52%,#fffdf1,#faf1d8 76%,#f4e6c5);user-select:none}
+body.dark{--ink:#fff0ce;--bronze:#fbd68f;--panel:#192542de;--line:#ffdca353;background:radial-gradient(ellipse at 53% 66%,#465382,#19264a 60%,#0b122a)}
+canvas,#tags,body:after{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#world{touch-action:none;cursor:grab;pointer-events:auto}#world:active{cursor:grabbing}
+body:after{content:"";opacity:.105;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.9' d='M0 0h160v160H0z'/%3E%3C/svg%3E")}
+header{position:fixed;top:33%;left:4%;width:28%;text-align:center;pointer-events:none;transition:opacity .3s}h1{font-size:clamp(26px,3vw,64px);margin:10px 0 5px;font-weight:600;letter-spacing:.065em}em{font:italic clamp(14px,1.45vw,30px) Georgia,serif}small{font-size:14px;letter-spacing:.32em;color:var(--bronze)}small:before,small:after{content:"";display:inline-block;width:16%;border-top:1px solid var(--line);vertical-align:middle;margin:0 12px}
+.orn{color:var(--bronze);margin:20px auto;width:130px}button{cursor:pointer;background:none;border:0;font:inherit;color:inherit;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:30px;transition:background .2s}button:hover{background:#bf944825}button.selected{background:#624431;color:#fff5d8}.dark .selected{background:#e7bf7c;color:#182643}button svg{width:20px;height:20px;flex-shrink:0}nav,aside,#film{text-decoration:none;color:inherit;position:fixed;display:flex;border-radius:36px;border:1px solid var(--line);padding:5px;background:var(--panel);box-shadow:0 5px 22px #6139150d;backdrop-filter:blur(8px)}
+nav{bottom:29px;left:50%;transform:translateX(-50%);white-space:nowrap}aside{right:3%;top:50%;transform:translateY(-50%);flex-direction:column}aside button{padding:12px}#film{text-decoration:none;color:inherit;top:26px;right:3%;padding:10px 18px;font-size:14px}#film:hover{color:var(--bronze)}
+#hint{position:fixed;left:3%;bottom:48px;color:var(--bronze);font-size:13px;letter-spacing:.08em;pointer-events:none}dialog{background:#100e11;color:white;padding:0;border:none;width:min(95vw,1200px);overflow:hidden}dialog::backdrop{background:#100e11df}video{display:block;width:100%;max-height:85vh}dialog button{position:absolute;right:8px;top:8px;background:#23160980;font-size:20px;padding:5px 12px}
+@media(max-width:1100px){#hint{display:none}}
+@media(max-width:760px),(max-aspect-ratio:1/1){header{width:100%;top:9%;left:0}h1{font-size:28px;margin:4px}small{font-size:11px}.orn{display:none}nav{bottom:18px;width:min(94vw,450px);justify-content:space-evenly}nav button{font-size:12px;flex:1;flex-direction:column;gap:4px;padding:8px 0}aside{top:auto;bottom:100px;transform:none;flex-direction:row}aside button{padding:9px}#film{text-decoration:none;color:inherit;top:12px;padding:7px 12px;font-size:12px}}
+@media(max-height:550px){header,#hint{display:none}aside{bottom:auto;top:48%;transform:translateY(-50%);flex-direction:column}nav{bottom:6px}#film{text-decoration:none;color:inherit;top:6px}}
+#tour{position:fixed;top:26px;left:3%;color:var(--bronze);border:1px solid var(--line);font-size:14px;background:var(--panel)}
+#tour svg{width:17px}#bar{position:fixed;top:0;left:0;height:3px;background:#d5a24c}
+@media(max-width:760px),(max-aspect-ratio:1/1){#tour{top:12px;padding:7px 12px;font-size:12px}}
+</style>
+<canvas id=world></canvas><canvas id=fx></canvas>
+<header><small>上海迪士尼</small><h1>奇幻童话城堡</h1><em>Enchanted Storybook Castle</em>
+<div class=orn><svg viewBox="0 0 160 22" fill="currentColor"><path d="M0 11L65 10L65 12Z M160 11L95 10L95 12Z M80 1Q81 10 88 11Q81 12 80 21Q79 12 72 11Q79 10 80 1"/><circle cx="69" cy="11" r="1.6"/><circle cx="91" cy="11" r="1.6"/></svg></div></header>
+<div id=hint>拖动旋转　·　滚轮缩放</div><nav></nav><aside></aside><a id=film href="https://x.com/Untethered_X/status/2132325556960248027" target="_blank" rel="noopener noreferrer">查看原片</a>
+<button id=tour></button><div id=bar></div>
+<script>

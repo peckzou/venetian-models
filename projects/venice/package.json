@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.170.0"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "bash build.sh"
+  },
+  "name": "venezia"
+}

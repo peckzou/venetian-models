@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p _site/{castle,venice-first,venice}
+cp site/index.html _site/index.html
+touch _site/.nojekyll
+for project in castle venice-first venice; do
+  (
+    cd "projects/$project"
+    if [[ ${1-} == --install ]]; then npm ci; fi
+    bash build.sh
+  )
+done
+cp projects/castle/public/index.html _site/castle/index.html
+for project in venice-first venice; do
+  cp "projects/$project/dist/index.html" "projects/$project/preview.jpg" "_site/$project/"
+done

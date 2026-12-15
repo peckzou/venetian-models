@@ -1,0 +1,10 @@
+node_modules/
+meshes/
+__pycache__/
+tiles/
+dist/*.glb
+dist/*.blend*
+*.zip
+*.bundle
+.env*
+.DS_Store
