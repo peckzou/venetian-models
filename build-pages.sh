@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-mkdir -p _site/{castle,venice-first,venice}
+mkdir -p _site/{castle,venice-first,venice,flight}
 cp site/index.html _site/index.html
 touch _site/.nojekyll
-for project in castle venice-first venice; do
+for project in castle venice-first venice flight; do
   (
     cd "projects/$project"
     if [[ ${1-} == --install ]]; then npm ci; fi
@@ -12,6 +12,6 @@ for project in castle venice-first venice; do
 done
 cp projects/castle/public/index.html _site/castle/index.html
 cp projects/castle/preview.jpg _site/castle/preview.jpg
-for project in venice-first venice; do
+for project in venice-first venice flight; do
   cp "projects/$project/dist/index.html" "projects/$project/preview.jpg" "_site/$project/"
 done

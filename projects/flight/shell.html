@@ -1,0 +1,30 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>风的画廊 · Flight in Oils</title><link rel=icon href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#14234b;color:#fff5dc;font:15px Georgia,"Noto Serif CJK SC",serif;user-select:none;--pad:clamp(18px,4vw,70px)}canvas,#veil,#film,main{position:fixed;inset:0;width:100%;height:100%}
+canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#film{pointer-events:none;background:linear-gradient(#030e3059,transparent 24%,transparent 60%,#071332b8),radial-gradient(ellipse,transparent 55%,#07112844)}
+main{pointer-events:none;text-shadow:0 2px 9px #06183699}
+header,footer,nav,.toolbar,.title,.count{display:flex;align-items:center}
+header,footer{position:absolute;left:var(--pad);right:var(--pad);justify-content:space-between}
+header{top:max(4vh,env(safe-area-inset-top))}.title{gap:14px;font-size:22px;letter-spacing:.19em}.title small{display:block;font:10px Georgia;letter-spacing:.26em;margin-top:4px;color:#ffe9b4}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.title svg{width:51px;height:48px;color:#ffdd8b;stroke-width:1.4}
+button{border:1px solid #ffedc96e;color:inherit;pointer-events:auto;cursor:pointer;background:#0c1c3c73;backdrop-filter:blur(13px);border-radius:50%;display:grid;place-items:center;width:44px;height:44px;padding:0;transition:transform .22s,background .22s;touch-action:manipulation}
+button:hover,button:focus-visible,button[aria-pressed=true]{background:#ffdf95;color:#132447}button:active{transform:scale(.92)}
+.toolbar{gap:9px}footer{bottom:max(5.5vh,env(safe-area-inset-bottom));align-items:flex-end}
+h1{margin:7px 0 5px;font-size:clamp(32px,3.25vw,61px);font-weight:500;letter-spacing:.13em}em{font-size:18px;letter-spacing:.07em} .count{font:italic 16px Georgia;gap:11px;color:#ffdd94}.count:after{content:'';height:1px;background:#ffe4a4;width:65px}
+nav{gap:11px}nav button{height:64px;width:clamp(66px,6.9vw,109px);border-radius:10px;overflow:hidden;position:relative;border-color:#ffe5b687;background-size:cover;background-position:center;box-shadow:0 3px 14px #020c2d36}
+nav button:hover,nav button:focus-visible,nav button[aria-current=true]{transform:translateY(-6px);outline:2px solid #ffdf92;outline-offset:3px;color:white}
+nav span{position:absolute;inset:auto 0 0;padding:16px 0 6px;font:13px system-ui;background:linear-gradient(transparent,#0a1431de);color:#fff}
+#veil{background:#102349;pointer-events:none;opacity:0;transition:opacity .35s;z-index:5;display:grid;place-content:center;letter-spacing:.28em}#veil.on{opacity:1}
+#tip{position:absolute;left:50%;top:72%;transform:translateX(-50%);font:13px system-ui;letter-spacing:.12em;white-space:nowrap;transition:opacity 1s;background:#091b3680;padding:10px 18px;border-radius:24px}
+.clean main,.clean #film{visibility:hidden}.clean #hide{visibility:visible;opacity:.45}
+@media(max-width:760px){footer{display:block;bottom:max(24px,env(safe-area-inset-bottom))}.title{font-size:17px;gap:6px}.title svg{width:34px}.title small{font-size:8px;letter-spacing:.13em}.toolbar{gap:5px}.toolbar button{width:38px;height:38px}nav{margin-top:24px;gap:9px}nav button{width:100%;height:58px}nav span{font-size:11px}em{font-size:15px}#tip{top:64%}}
+@media(max-height:520px){header{top:10px}footer{display:flex;bottom:13px}nav{width:56%;gap:7px}nav button{width:100%;height:43px}h1{font-size:23px}em,.count,#tip{display:none}}
+@media(max-width:360px){.title svg{display:none}nav span{font-size:10px}}
+</style>
+<canvas></canvas><div id=film></div>
+<main><header><div class=title><svg viewBox="0 0 56 48"><path d="M2 30Q17 18 27 26Q35 10 54 7Q40 14 33 30Q19 23 2 30ZM12 32Q24 29 31 35L28 41M15 4V17M9 11H21M30 4V9M27 6.5H33"/></svg><div>风的画廊<small>FLIGHT IN OILS</small></div></div>
+<div class=toolbar><button id=sound title="环境音"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z M16 10L21 15M16 15L21 10"/></svg></button><button id=pause title="暂停飞行"><svg viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="3"/></svg></button><button id=hide title="隐藏界面"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button id=full title="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button></div></header>
+<div id=tip>拖动控制飞行方向 · 滚轮调整视距</div>
+<footer><article><div class=count></div><h1></h1><em></em></article><nav aria-label="切换风景"></nav></footer></main>
+<div id=veil class=on>正在铺开画布…</div><script>
