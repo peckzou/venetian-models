@@ -1,3 +1,4 @@
+import {canalStarts,canalPosition} from './vita.js'
 import {installSound} from '../../audio/venice.js'
 import {stage} from './living.js'
 import * as T from 'three'
@@ -157,8 +158,24 @@ for(let i=0;i<grid.count;i++){
  const remap=f=>f*Math.abs(f)*32500
  grid.setXY(i,remap(grid.getX(i)),remap(grid.getY(i)))
 }
+U.vessels={value:canalStarts.map(()=>new T.Vector4())}
 let water=new T.Mesh(waterGrid,new T.ShaderMaterial({uniforms:U,vertexShader,fragmentShader:head+`
 uniform vec2 size;uniform sampler2D tex;
+uniform vec4 vessels[3];
+float wake(vec2 world){
+ if(distance(world,vec2(151.,-228.))>60.) return 0.;
+ float ripple=0.;
+ for(int i=0;i<3;i++){
+  vec2 offset=world-vessels[i].xy;
+  vec2 course=vessels[i].zw;
+  float behind=2.8-dot(offset,course);
+  float span=abs(dot(offset,vec2(course.y,-course.x)));
+  float crest=span-.19*behind-.5;
+  float strength=smoothstep(0.,2.,behind)*(1.-smoothstep(4.,16.,behind));
+  ripple+=strength*exp(-2.8*abs(crest))*cos(crest*16.-time*3.);
+ }
+ return ripple;
+}
 vec2 wave(vec2 p){
 vec2 h=texture2D(noiseMap,(p*vec2(1.85,3.62)+vec2(time*.435,time*.224))/256.).rg;
 h+=texture2D(noiseMap,(p*vec2(3.4,8.56)-vec2(.699,time*.529))/256.).rg*.58;
@@ -167,13 +184,13 @@ return h-.935;}
 void main(){
 vec3 view=normalize(cameraPosition-P);float d=distance(cameraPosition,P);
 vec2 uv=gl_FragCoord.xy/size;uv.y=1.-uv.y;
-vec2 w=wave(P.xz);
+vec2 w=wave(P.xz);float wakeHeight=wake(P.xz);w.y+=wakeHeight*.33;
 uv+=w*vec2(.016,.069)*min(1.,8./d+.27);
 vec3 ref=cameraPosition.y>85.?vec3(.383,.548,.69):texture2D(tex,clamp(uv,.001,.999)).rgb;
 float f=.159+.647*pow(1.-max(.0,view.y),3.);
 vec3 base=mix(vec3(.004,.223,.228),vec3(.069,.417,.435),sun);
 vec3 color=mix(base,ref*vec3(.88,.94,1.),f)+w.x*.026;
-color+=max(ref.r-.67,.0)*vec3(.32,.21,.126);
+color+=vec3(.14,.21,.19)*max(0.,wakeHeight);color+=max(ref.r-.67,.0)*vec3(.32,.21,.126);
 color+=vec3(.028,.032,.026)*(noise(P.xz*.009)-.45)+.038*w.y;
  float spec=pow(max(0.,dot(reflect(-view,normalize(vec3(w.x*.12,1.,w.y*.167))),normalize(vec3(-.27,.106,.936)))),167.);
  color+=vec3(1.,.77,.546)*spec*.047;
@@ -212,18 +229,56 @@ let yaw=-.27,angle=.782,distance=838,az=yaw,el=angle,range=838,day=false,index=0
 const buttons=places.map(([zh,en],i)=>{
 let b=document.createElement('button');b.textContent=zh;b.title=en;b.onclick=()=>go(i);$('nav').append(b);return b})
 let transition=null,atPreset=true
+let riding=false,look=0,pitch=.103,zoom=1,previous=5
+const rideButton=$('#ride')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function selectRide(active){
+ riding=active
+ document.getElementById("north").title=active?'看向船头':'朝北'
+ rideButton.setAttribute('aria-pressed',String(active))
+ rideButton.querySelector('span').textContent=active?'下船':'乘贡多拉'
+ document.body.classList.toggle('aboard',active)
+}
+function board(){
+ previous=index
+ transition=null
+ atPreset=false
+ selectRide(true)
+ look=0
+ pitch=.103
+ zoom=1
+ life.board()
+ $('h1').textContent='大运河 · 船上'
+ $('em').textContent='Canal Grande'
+ buttons.forEach(b=>{b.classList.remove('selected');b.removeAttribute('aria-current')})
+ if(location.protocol.startsWith('http'))history.replaceState(null,'','#ride')
+ force=true
+}
+rideButton.onclick=()=>riding?go(previous):board()
+function rideView(boat){
+ yaw=boat.heading+Math.PI+look
+ cam.position.set(boat.x,1.79+boat.y,boat.z)
+ target.set(boat.x-Math.sin(yaw)*8,cam.position.y+8*Math.tan(pitch),boat.z-Math.cos(yaw)*8)
+ distance=8
+}
+
 onresize=()=>{let portrait=W<H;resize();force=true;if(atPreset&&(index===0||portrait!==(W<H)))go(index,true)}
 function go(i,first=false){
+ if(riding){
+  selectRide(false)
+  first=true
+  if(location.protocol.startsWith('http'))history.replaceState(null,'','#'+hashes[i])
+ }
  let [zh,en,x,y,z,r,a,e]=places[i];index=i
  atPreset=true
  if(W<H&&i===5){[x,y,z]=local(.38,2.112,-17.1);a=rioAngle-.024}
  if(W<H&&i===3)x=49
  if(!first&&location.protocol.startsWith('http'))history.replaceState(null,'','#'+hashes[index])
  $('h1').textContent=zh;$('em').textContent=en
- buttons.forEach((b,j)=>b.classList.toggle('selected',i===j))
+ buttons.forEach((b,j)=>{b.classList.toggle('selected',i===j);b.setAttribute('aria-current',i===j?'location':'false')})
  goal.set(x,y,z);range=r*(i===0?Math.max(1,1.59*H/W*(W<H?.66:1)):W<H?1.275:1)
  az=a+Math.round((yaw-a)/(Math.PI*2))*Math.PI*2;el=e
- if(first){transition=null;target.copy(goal);distance=range;yaw=az;angle=el}
+ if(first||reduced.matches){transition=null;target.copy(goal);distance=range;yaw=az;angle=el}
  else transition={start:performance.now(),pos:target.clone(),d:distance,a:yaw,e:angle,l:target.distanceTo(goal)}
 }
 function manual(){
@@ -231,11 +286,12 @@ function manual(){
  if(transition){goal.copy(target);range=distance;az=yaw;el=angle;transition=null}
 }
 const hashes=['city','piazza','rialto','salute','caffe','rio','panorama','market']
-onhashchange=()=>{let i=hashes.indexOf(location.hash.slice(1));if(i>=0)go(i)}
+onhashchange=()=>{if(location.hash==='#ride')return board();let i=hashes.indexOf(location.hash.slice(1));if(i>=0)go(i)}
 let start=hashes.indexOf(location.hash.slice(1));if(start<0)start=5
-go(start,true);U.sun.value=0
+go(start,true);if(location.hash==='#ride')board();U.sun.value=0
 function draw(now){
  requestAnimationFrame(draw);if(document.hidden)return
+ life.advance(now)
  if(transition){
  let t=clamp((now-transition.start)/1180,0,1),u=t*t*(3-2*t),a=transition
  target.lerpVectors(a.pos,goal,u);distance=T.MathUtils.lerp(a.d,range,u)+Math.sin(u*Math.PI)*Math.min(a.l*.53,192)
@@ -243,20 +299,31 @@ function draw(now){
  if(t>=1)transition=null
  }else{target.copy(goal);distance=range;angle=el;yaw=az}
  let y=Math.max(1.05,target.y+distance*Math.sin(angle))
- cam.position.set(target.x+distance*Math.sin(yaw)*Math.cos(angle),y,target.z+distance*Math.cos(yaw)*Math.cos(angle));cam.lookAt(target);sky.position.copy(cam.position);water.position.set(cam.position.x,0,cam.position.z)
+ cam.position.set(target.x+distance*Math.sin(yaw)*Math.cos(angle),y,target.z+distance*Math.cos(yaw)*Math.cos(angle));if(riding){
+  rideView(canalPosition(125,life.seconds))
+  y=cam.position.y
+ }
+ cam.fov=riding?(W<H?71:61)/zoom:(W<H?68:48)
+ cam.lookAt(target);sky.position.copy(cam.position);water.position.set(cam.position.x,0,cam.position.z)
  for(let g of parts){
  if(!g.geometryCache){const geo=g.children[0].geometry;geo.computeBoundingBox();g.geometryCache=geo.boundingBox}
  g.visible=g.vita?g.geometryCache.distanceToPoint(cam.position)<262:y>198||g.geometryCache.distanceToPoint(cam.position)<398+10*y
  }
  cam.near=Math.max(clamp(distance*.001,.026,4.55),(y-125)*.27);cam.updateProjectionMatrix()
  let u=U.sun.value;u=Math.abs(+day-u)<.015?+day:u+(+day-u)*.19;U.sun.value=u
- let key=[W,H,yaw,angle,distance,target.x,target.y,target.z,u].join()
+ let key=[W,H,yaw,angle,distance,target.x,target.y,target.z,u,cam.fov].join()
  if(stamp===key&&!force&&(y>85||now-(draw.last||0)<32))return;draw.last=now
  U.fog.value.set(.774,.732+.11*u,.818+.086*u);glow.opacity=.49-.353*u;U.time.value=now*.00085
- const alive=life.frame(now,cam)
+ if(Math.hypot(cam.position.x-151,cam.position.z+228)<320){
+  canalStarts.forEach((start,i)=>{
+   const boat=canalPosition(start,life.seconds)
+   U.vessels.value[i].set(boat.x,boat.z,Math.sin(boat.heading),Math.cos(boat.heading))
+  })
+ }
+ const alive=life.frame(cam)
  if(stamp!==key||force){
  if(y<=85){
- cam.getWorldDirection(dir);mirror.position.copy(cam.position);mirror.position.y*=-1;mirror.lookAt(mirror.position.x+dir.x,-y-dir.y,mirror.position.z+dir.z);mirror.near=cam.near;mirror.updateProjectionMatrix()
+ cam.getWorldDirection(dir);mirror.position.copy(cam.position);mirror.position.y*=-1;mirror.lookAt(mirror.position.x+dir.x,-y-dir.y,mirror.position.z+dir.z);mirror.near=cam.near;mirror.fov=cam.fov;mirror.updateProjectionMatrix()
  water.visible=false;R.setRenderTarget(life.mirrorBase);R.render(scene,mirror);R.setRenderTarget(null);water.visible=true
  water.material=mask;R.setRenderTarget(cacheRT);R.render(scene,cam);R.setRenderTarget(null);water.material=seaMaterial
  U.eye.value.copy(cam.position);U.rayM.value.extractRotation(cam.matrixWorld).multiply(cam.projectionMatrixInverse)}
@@ -267,13 +334,17 @@ function draw(now){
  if(alive)life.draw(cam)
  if(!draw.ready){draw.ready=true;requestAnimationFrame(()=>$('#loading')?.remove())}
 }
-function orbit(x,y){manual();az-=x*.005;el=clamp(el+y*.005,-.18,1.538)}
+function orbit(x,y){
+ if(riding){look+=x*.005;pitch=clamp(pitch+y*.004,-.64,.8);return}
+ manual();az-=x*.005;el=clamp(el+y*.005,-.18,1.538)}
 function pan(x,y){
+ if(riding)return orbit(x,y)
  manual();let f=2*range*Math.tan(cam.fov*Math.PI/360)/H
  goal.x+=f*(-x*Math.cos(az)-y*Math.sin(az));goal.z+=f*(x*Math.sin(az)-y*Math.cos(az))
  goal.x=clamp(goal.x,-2700,2700);goal.z=clamp(goal.z,-1650,1510)
 }
 function scale(f,x=W/2,y=H/2){
+ if(riding){zoom=clamp(zoom/f,.85,2);return}
  manual()
  let old=range,r=clamp(range*f,1.1,9950)
  if(el>.27&&old>45){let a=1-r/old;pan(-(x-W/2)*a,-(y-H/2)*a/Math.max(.46,Math.sin(el)))}
@@ -284,7 +355,7 @@ canvas.onpointerdown=e=>{manual();canvas.setPointerCapture(e.pointerId);fingers.
 canvas.onpointermove=e=>{let a=fingers.get(e.pointerId);if(!a)return
 let d=fingers.size==2?dist():0;fingers.set(e.pointerId,e)
 let x=e.x-a.x,y=e.y-a.y
-if(d){scale(d/dist());pan(x/2,y/2)}else if(e.buttons==2||e.shiftKey)pan(x,y);else orbit(x,y)}
+if(d&&dist()>0){scale(d/dist());if(!riding)pan(x/2,y/2)}else if(e.buttons==2||e.shiftKey)pan(x,y);else orbit(x,y)}
 canvas.onpointerup=canvas.onpointercancel=e=>fingers.delete(e.pointerId)
 canvas.oncontextmenu=e=>e.preventDefault()
 canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(clamp(e.deltaY,-400,400)*.00142),e.x,e.y)}
@@ -292,12 +363,21 @@ canvas.ondblclick=e=>{manual();pan(W/2-e.x,(H/2-e.y)/Math.max(.55,Math.sin(el)))
 $('#plus').onclick=()=>scale(.733);$('#minus').onclick=()=>scale(1.364)
 $('#reset').onclick=()=>go(0)
 $('#sun').onclick=()=>{day=!day;$('#sun').classList.toggle('selected',!day);$('#sun span').textContent=day?'日间':'黄昏'}
-$('#north').onclick=()=>{manual();az=0}
-$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
-onkeydown=e=>{if(['w','a','s','d','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();pan(({a:42,d:-42,ArrowLeft:42,ArrowRight:-42})[e.key]||0,({w:42,s:-42,ArrowUp:42,ArrowDown:-42})[e.key]||0)}
+$('#north').onclick=()=>{if(riding){look=0;pitch=.103;return}manual();az=0}
+if(!document.fullscreenEnabled)$('#full').remove()
+else $('#full').onclick=async()=>{
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen()
+  else await document.documentElement.requestFullscreen()
+ }catch{document.body.classList.toggle('clean')}
+}
+onkeydown=e=>{
+ if(e.target.tagName==='INPUT')return
+ if(e.key==='Escape'&&riding)go(previous)
+ if(['w','a','s','d','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();pan(({a:42,d:-42,ArrowLeft:42,ArrowRight:-42})[e.key]||0,({w:42,s:-42,ArrowUp:42,ArrowDown:-42})[e.key]||0)}
 if(e.key==='p'||e.key==='P')$('#pause').click()
 if(e.key==='h'||e.key=='H')document.body.classList.toggle('clean');if(e.key=='0')go(0);if(e.key=='+')scale(.77);if(e.key=='-')scale(1.3)}
 $('#hide').onclick=()=>document.body.classList.toggle('clean')
 requestAnimationFrame(draw)
 
-installSound(() => ({position: cam.position, yaw, day: U.sun.value}), places)
+installSound(() => ({position: cam.position, yaw, day: U.sun.value, riding}), places)

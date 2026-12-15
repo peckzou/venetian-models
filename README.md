@@ -1,5 +1,7 @@
 # 交互式 3D 场景
 
+[乘贡多拉游大运河](https://peckzou.github.io/venetian-models/venice/#ride) · [下载静态模型](https://github.com/peckzou/venetian-models/releases/tag/v1.0.0)
+
 | 项目 | 场景 |
 | --- | --- |
 | [威尼斯水城 · 城市生活](projects/venice) | 城市级三维场景，含 1,722 名人物、贡多拉、市集与广场 |

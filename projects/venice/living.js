@@ -127,7 +127,18 @@ export function stage(R,parts,U,reflect,quadCam){
  }
  pause.onclick=()=>{shown=!shown;label()}
  label()
- return {mirrorBase,draw,frame(t,cam){
+ return {mirrorBase,draw,
+ get seconds(){return clock},
+ board(){
+  clock=2.9
+  pose(clock)
+  if(!shown)pause.click()
+ },
+ advance(t){
+  if(shown && last)clock+=Math.min(.15,(t-last)*.001)
+  last=t
+ },
+ frame(cam){
   let active=false
   for(const group of animated){
    group.visible=group.children[0].geometry.boundingBox.distanceToPoint(cam.position)<176
@@ -137,8 +148,7 @@ export function stage(R,parts,U,reflect,quadCam){
    p.visible=p.geometry.boundingBox.distanceToPoint(cam.position)<65
    active||=p.visible
   }
-  if(shown&&active){clock+=Math.min(.084,(t-last)*.001);pose(clock)}
-  last=t
+  if(active)pose(clock)
   return active
  },reflection(camera){
   R.setRenderTarget(reflect);R.render(mirrorCopy,quadCam);draw(camera);R.setRenderTarget(null)

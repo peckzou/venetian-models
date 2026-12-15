@@ -13,6 +13,29 @@ export function rig(node,pose){
  node.bone=id
  return node
 }
+function route(distance,length,r){
+ const {sin,cos,PI:pi}=Math
+ const arc=pi*r,total=2*(length+arc),u=(distance+length/2)%total
+ if(u<length)return [-r,u-length/2,0]
+ if(u<length+arc){
+  const a=(u-length)/r
+  return [-r*cos(a),length/2+r*sin(a),a]
+ }
+ if(u<2*length+arc)return [r,1.5*length+arc-u,pi]
+ const a=(u-length*2-arc)/r+pi
+ return [-r*cos(a),-length/2+r*sin(a),a]
+}
+export const canalStarts = [21,74,125]
+const canalAngle = -.661
+export function boatPose(start,seconds){
+ const [x,z,yaw]=route(start+seconds*1.43,56,7.14)
+ return [x,.027*Math.sin(seconds*1.49+start),z,.008*Math.sin(seconds+start),yaw,.021*Math.cos(1.34*seconds+start)]
+}
+export function canalPosition(start,seconds){
+ const [x,y,z,,heading]=boatPose(start,seconds)
+ const c=Math.cos(canalAngle),s=Math.sin(canalAngle)
+ return {x:151+c*x+s*z, y, z:-228-s*x+c*z, heading:canalAngle+heading}
+}
 export function populate(kit){
 const {boat:craft,part,put,grp,box,orb,cyl,rod,ring,batch,light,lamp,local,rioAngle,stats}=kit
 const pi=Math.PI,{sin,cos,floor,abs,max,min}=Math,tau=pi*2
@@ -58,17 +81,6 @@ function cup(g,x,y,z){
  ring(g,white,x+.045,y,z,.018,.006)
 }
 // Two one-way lanes joined by semicircles keep position and speed continuous.
-function route(distance,length,r){
- const arc=pi*r,total=2*(length+arc),u=(distance+length/2)%total
- if(u<length)return [-r,u-length/2,0]
- if(u<length+arc){
-  const a=(u-length)/r
-  return [-r*cos(a),length/2+r*sin(a),a]
- }
- if(u<2*length+arc)return [r,1.5*length+arc-u,pi]
- const a=(u-length*2-arc)/r+pi
- return [-r*cos(a),-length/2+r*sin(a),a]
-}
 function shade(root,r){
  root.updateWorldMatrix(true,false)
  let target=root
@@ -460,11 +472,8 @@ person(plaza,-2.61,.893,.102,1.01,{anim:true,child:true,pose:'wave',top:0xf7b92a
 person(plaza,-3.343,.889,-.519,1.19,{anim:true,pose:'idle',girl:true,top:0xb32d35})
 finish(plaza)
 const regatta=zone('Vita · Canal Grande',151,-228,-.661,true)
-for(const start of [21,74,125]){
- const hull=rig(grp(regatta),t=>{
-  const [x,z,yaw]=route(start+t*1.43,56,7.14)
-  return [x,.027*sin(t*1.49+start),z,.008*sin(t+start),yaw,.021*cos(1.34*t+start)]
- })
+for(const start of canalStarts){
+ const hull=rig(grp(regatta),t=>boatPose(start,t))
  craft(0,0,0,hull)
  gondola(hull,0,0,0,true,start!==125)
 }

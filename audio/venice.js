@@ -17,7 +17,21 @@ export function installSound(listener, places) {
     button.hidden = true
     return
   }
+  const volume = document.createElement('input')
+  volume.type = 'range'
+  volume.min = 0
+  volume.max = 100
+  volume.value = 75
+  volume.setAttribute('aria-label','环境音量')
+  const panel = document.createElement('label')
+  panel.className = 'volume'
+  panel.append('音量',volume)
+  button.after(panel)
   let context, master, loading, timer
+  function adjustVolume(){
+    if (master && enabled) master.gain.setTargetAtTime(Number(volume.value)/100,context.currentTime,.084)
+  }
+  volume.oninput = adjustVolume
   let enabled = false
   const tracks = {}
   const point = index => [places[index][2], places[index][4]]
@@ -31,7 +45,7 @@ export function installSound(listener, places) {
   if (modern) crowd.push(point(7))
 
   function mix() {
-    const {position:{x,y,z},yaw,day} = listener()
+    const {position:{x,y,z},yaw,day,riding} = listener()
     const distance = ([sx,sz]) => Math.hypot(sx-x,sz-z,y-2)
     const nearest = points => points.reduce((a,b) => distance(a)<distance(b)?a:b)
     const proximity = (source,radius) => 1/(1+(distance(source)/radius)**2)
@@ -49,9 +63,9 @@ export function installSound(listener, places) {
     }
     set('lagoon', .17+.09*day+.08*(1-height))
     set('canal', height*(.31+.49*proximity(water,66))*(1-.75*proximity(square,51)))
-    set('oars', activity*.48*proximity(water,45),water)
+    set('oars', activity*(riding?.66:.48*proximity(water,45)),riding?null:water)
     set('voices', (.43+.19*day)*proximity(street,61),street)
-    set('steps', .26*activity*proximity(street,36),street)
+    set('steps', riding?0:.26*activity*proximity(street,36),street)
     set('porcelain', .19*proximity(cafe,10),cafe)
     set('guitar', .53*activity*proximity(square,22),square)
     set('bells', .072+.14*proximity(bell,135),bell)
@@ -94,7 +108,7 @@ export function installSound(listener, places) {
         clearInterval(timer)
         mix()
         timer = setInterval(mix,120)
-        master.gain.setTargetAtTime(.78,context.currentTime,.21)
+        adjustVolume()
       }).catch(()=>{
         enabled = false
         clearInterval(timer)

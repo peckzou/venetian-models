@@ -11,6 +11,7 @@ for project in castle venice-first venice; do
   )
 done
 cp projects/castle/public/index.html _site/castle/index.html
+cp projects/castle/preview.jpg _site/castle/preview.jpg
 for project in venice-first venice; do
   cp "projects/$project/dist/index.html" "projects/$project/preview.jpg" "_site/$project/"
 done
