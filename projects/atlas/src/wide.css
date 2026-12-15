@@ -1,0 +1,62 @@
+#caption,#clear{display:none}
+.wide{--glass:rgba(34,29,19,.66);--light:#fff6db;--rim:1px solid #fff4cd52;--edge:clamp(16px,3vw,50px)}
+.wide.evening{--glass:rgba(12,21,41,.74)}
+.wide #book{width:var(--w);height:var(--h)}
+.wide #scene{top:0}
+.wide #page,.wide #title,.wide #route:before,.wide #route button:after,.wide #tools span{display:none}
+.wide #land{mask-image:none!important;-webkit-mask-image:none!important}
+.wide #scene:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#1a100e38,transparent 18%,transparent 70%,#1c130952),radial-gradient(ellipse,transparent 62%,#18100633)}
+.wide #caption,.wide #tools,.wide #route,.wide #journal,.wide #clear,.wide #move,.wide #send{color:var(--light);backdrop-filter:blur(15px);background:var(--glass);border:var(--rim);border-radius:40px;box-shadow:0 4px 18px #241b1226}
+.wide #caption{display:grid;justify-items:center;position:absolute;left:50%;transform:translateX(-50%);top:4%;line-height:1.3;padding:10px 26px 11px;letter-spacing:.12em;white-space:nowrap;pointer-events:none}
+#caption b{font-size:clamp(16px,1.65vw,24px);font-weight:500}
+#caption small{font:12px Georgia;color:#ffdda5;letter-spacing:.14em;margin-top:4px}
+.wide #clear{display:flex;position:absolute;top:4%;right:var(--edge);width:43px;height:43px}
+.wide #clear svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5}
+.wide #tools{right:var(--edge);left:auto;top:50%;bottom:auto;transform:translateY(-50%);height:auto;width:auto;gap:2px;padding:5px;flex-direction:column}
+.wide #tools button,.wide #clear{min-width:39px;min-height:39px;border-radius:50%}
+.wide #tools svg{width:21px;height:21px}
+.wide #tools button[aria-pressed=true]{background:#ffebbe21;color:#ffda8c}
+.wide #tools button:hover,.wide #clear:hover,.wide #move:hover,.wide #journal:hover{background:#fce3a6;color:#422919}
+.wide footer{position:absolute;inset:auto 0 5%;width:100%;height:auto;pointer-events:none}
+.wide #bottom{position:static;display:flex;transform:none;width:auto;max-width:none;justify-content:center}
+.wide #departure{display:flex;flex-direction:row;gap:9px;align-items:center}
+.wide #line{font-size:14px;letter-spacing:.065em;color:#fffcec;text-shadow:0 1px 4px #160d00,0 1px 12px #271001;line-height:1.5;margin:0 0 7px;max-width:77vw}
+.wide #send,.wide #move,.wide #journal{display:flex;order:initial;padding:0 16px;height:46px;gap:7px;font-size:14px;white-space:nowrap}
+.wide #send,.wide #route button[aria-current=true],.wide #move[aria-pressed=true]{color:#432814;background:#ffdfa3}
+.wide #send:hover{background:#fff1c7}
+.wide #rail{position:absolute;inset:auto auto 5% var(--edge);width:auto;height:auto}
+.wide #route{flex-direction:row;align-items:center;height:auto;min-height:0;width:auto;padding:4px;gap:1px}
+.wide #route button{display:flex;flex-direction:row;gap:6px;min-width:0;height:36px;padding:0 12px;background:none;border-radius:22px}
+.wide #route button:not([aria-current=true]):hover{background:#fff4db25;color:#ffedc1}
+.wide #route button span{writing-mode:horizontal-tb;font-weight:500;letter-spacing:.06em;font-size:14px;margin:0}
+.wide #route svg,.wide #departure svg,.wide #journal svg{display:block;width:20px;height:20px}
+.wide #journal{position:absolute;right:var(--edge);bottom:0}
+.wide #journal small{color:inherit}
+.wide.quiet #caption,.wide.quiet #tools,.wide.quiet #rail,.wide.quiet footer,.wide.quiet #scene:after{display:none}
+.wide.quiet #clear{opacity:.35}
+.wide.quiet #clear:hover{opacity:1}
+@media(max-width:980px){
+ .wide #route button{padding:0 10px}
+ .wide #route svg{display:none}
+ .wide #journal{font-size:0;gap:4px}
+ .wide #send,.wide #move,.wide #journal{padding:0 12px}
+}
+@media(max-width:745px){
+ .wide #route button{padding:0 7px}
+ .wide #move{font-size:0;gap:0}
+ .wide #journal small{display:none}
+ .wide #rail{left:12px}
+ .wide #departure{gap:5px}
+}
+@media(max-height:535px){
+ .wide #tools{padding:3px;gap:0;top:52%}
+ .wide #tools button{min-width:32px;min-height:clamp(28px,8.5vh,38px)}
+ .wide #tools svg{width:17px;height:17px}
+ .wide #clear{min-width:32px;min-height:32px;width:34px;height:34px;top:6px}
+ .wide #caption{top:8px;padding:5px 19px}
+ .wide #caption small{margin-top:2px;font-size:10px}
+ .wide #rail,.wide footer{bottom:11px}
+ .wide #send,.wide #move,.wide #journal{height:37px}
+ .wide #route button{height:29px}
+ .wide #line{font-size:12px;margin-bottom:0}
+}
