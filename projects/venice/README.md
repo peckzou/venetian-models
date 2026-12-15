@@ -16,7 +16,13 @@
 
 ## 城市生活
 
-全城安排了 1,722 名风格化人物，其中 171 名人物有动作。网页中人物和船只按预设路径和姿势活动，远处人群以静态模型呈现。镜头拉远后会按距离隐藏人物，靠近街区时重新显示。
+全城有 1,733 名人物，其中 1,712 人配置了动作。新增 773 条独立步行路线，路人会减速、驻足、转身，再以不同速度出发。其他人物有交谈、看风景、工作或乘船等动作。镜头附近的街区才会更新人物动画，远景不会同时绘制所有人。
+
+三个新场景可以从地点名旁的按钮进入。
+
+- 在“威尼斯全城”点“看送货”，查看[里亚托附近的搬运工和手推车](https://peckzou.github.io/venetian-models/venice/#delivery)。
+- 在“安康圣母圣殿”点“看写生”，查看[水岸画家和画板上的钟楼](https://peckzou.github.io/venetian-models/venice/#artist)。
+- 在“水城天际线”点“冰淇淋”，查看[码头摊贩和手拿甜筒的顾客](https://peckzou.github.io/venetian-models/venice/#gelato)。
 
 点击地点名旁的“近看”，可以切换到[蔬果摊前](https://peckzou.github.io/venetian-models/venice/#fruit)、[水岸午茶](https://peckzou.github.io/venetian-models/venice/#espresso)、[广场乐手](https://peckzou.github.io/venetian-models/venice/#music)和[水巷散步](https://peckzou.github.io/venetian-models/venice/#dog)。点击“返回全景”即可回到原来的构图。
 
@@ -71,7 +77,7 @@ node glb.js
 blender -b -P blender_scene.py
 ```
 
-前两步生成网页。其余三步依次生成中间网格、通用 GLB 与可编辑 Blender 工程。Blender 脚本已用 4.3.2 测试。交互程序在 app.js，地图网格生成在 fabric.js，重点建筑和近景在 city.js，界面在 intro.html。人物造型、道具、路径和动作在 vita.js，关节矩阵、反射与动态绘制在 living.js。crowd.json 已包含外围行人的位置，如要重新取样可在安装 Shapely 2.2 后执行 `python3 pedestrians.py`。若只修改网页交互，无需执行模型导出步骤。
+前两步生成网页。其余三步依次生成中间网格、通用 GLB 与可编辑 Blender 工程。Blender 脚本已用 4.3.2 测试。交互程序在 app.js，地图网格生成在 fabric.js，重点建筑和近景在 city.js，界面在 intro.html。人物造型、道具、路径和动作在 vita.js，关节矩阵、反射与动态绘制在 living.js。crowd.json 和 routes.json 包含外围行人位置和候选路线。重新取样可在安装 Shapely 2.2 后依次执行 `python3 pedestrians.py` 和 `python3 routes.py`。路线从地图步行区取样，留出建筑、水面、固定场景和其他路线的空隙。人物在预设路段内往返，不做实时寻路。若只修改网页交互，无需执行模型导出步骤。
 
 - `dist/Venezia.blend` 含分区网格、打包贴图、灯具、水面材质及九台固定相机。可在大纲视图选中相机后按 Ctrl 加小键盘 0 切换，再按 F12 渲染。为便于编辑，物体按街区或地标合并。搜索 Vita 和 Passeggiata 可找到人群。
 - `dist/Venezia.glb` 供其他 3D 工具导入，保留网格、顶点色和立面贴图。GLB 未包含网页里的动态水波、实时倒影、界面、相机、招牌文字和灯光。实际外观受查看器的材质和灯光设置影响。

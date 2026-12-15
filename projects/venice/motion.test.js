@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {gait,performanceAt} from './motion.js'
+import {gait,performanceAt,promenade,streetStep} from './motion.js'
 
 test('plant each sole on the pavement and clear it on the swing',()=>{
  for(let i=0;i<=1000;i++){
@@ -25,5 +25,26 @@ test('paired speakers take turns and sip between gestures',()=>{
   assert.equal(a.speaking*b.speaking,0)
   assert.equal(a.speaking*a.sip,0)
   if(a.reply>.9)assert.ok(b.speaking>0)
+ }
+})
+
+test('routes stay within the surveyed length, slow to a stop and vary the next trip',()=>{
+ for(const length of [3,6,9,13]){
+  const path=promenade(length,13.31)
+  let last=path(0),stops=[],start
+  for(let i=1;i<=12000;i++){
+   const m=path(i/60)
+   assert.ok(m.z>=0&&m.z<=length)
+   assert.ok(Math.abs(m.z-last.z)<1.46/60)
+   if(m.weight===0){
+    if(last.weight>0)start=i
+    const step=streetStep(m,.93)
+    assert.deepEqual(step.left,gait(0).left)
+    assert.deepEqual(step.right,gait(0).right)
+   }else if(last.weight===0&&start)stops.push(i-start)
+   last=m
+  }
+  assert.ok(new Set(stops).size>4)
+  assert.deepEqual(path(0),promenade(length,13.31)(0))
  }
 })

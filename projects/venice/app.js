@@ -250,6 +250,9 @@ function selectRide(active){
  document.body.classList.toggle('aboard',active)
 }
 const details={
+ 0:['delivery','市集送货','Consegne a Rialto',58,1.91,-381,5.52,-.285,.143],
+ 3:['artist','水岸写生','Acquerelli',75,2.02,552,3.53,-.69,.106],
+ 6:['gelato','码头冰淇淋','Gelati al Molo',511,2.01,285,4.85,-.16,.132],
  1:['music','广场乐手','Musica in piazza',359,1.76,195.38,5.45,-.61,.102],
  4:['espresso','水岸午茶','Al caffè',...local(-6.75,1.96,-2.23),3.55,rioAngle+1.52,.115],
  5:['dog','水巷散步','Passeggiata',...local(6.18,1.47,-8.67),3.46,rioAngle-2.42,.185],
@@ -290,7 +293,7 @@ function go(i,first=false,near=false){
  showPlaces(false)
  closeView=!!(near&&details[i])
  detailButton.hidden=!details[i]
- detailButton.textContent=closeView?'返回全景':'近看'
+ detailButton.textContent=closeView?'返回全景':({0:'看送货',3:'看写生',6:'冰淇淋'})[i]||'近看'
  const hash=closeView?details[i][0]:hashes[i]
  if(riding){
   selectRide(false)
@@ -301,11 +304,12 @@ function go(i,first=false,near=false){
  atPreset=true
  if(!closeView&&W<H&&i===5){[x,y,z]=local(.38,2.112,-17.1);a=rioAngle-.024}
  if(W<H&&i===3)x=49
+ if(W<H&&closeView&&i===6){r=3.77;a=.124}
  if(W<H&&closeView&&i===1){x+=.69;z+=.48}
  if(!first&&location.protocol.startsWith('http'))history.replaceState(null,'','#'+hash)
  $('h1').textContent=zh;$('em').textContent=en
  buttons.forEach((b,j)=>{b.classList.toggle('selected',i===j);b.setAttribute('aria-current',i===j?'location':'false')})
- goal.set(x,y,z);range=r*(i===0?Math.max(1,1.59*H/W*(W<H?.66:1)):W<H?1.275:1)
+ goal.set(x,y,z);range=r*(!closeView&&i===0?Math.max(1,1.59*H/W*(W<H?.66:1)):W<H?1.275:1)
  az=a+Math.round((yaw-a)/(Math.PI*2))*Math.PI*2;el=e
  if(first||reduced.matches){transition=null;target.copy(goal);distance=range;yaw=az;angle=el}
  else transition={start:performance.now(),pos:target.clone(),d:distance,a:yaw,e:angle,l:target.distanceTo(goal)}

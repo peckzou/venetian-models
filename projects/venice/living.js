@@ -6,9 +6,10 @@ function palette(texels){
  const matrices=Array.from({length:size},()=>new T.Matrix4())
  matrices[0].toArray(texels)
  const q=new T.Euler()
- function pose(t){
+ function pose(t,visibleOnly=false){
   for(let i=1;i<size;i++){
-   const {pose,bind,inv,parent}=joints[i-1]
+   const {pose,bind,inv,parent,owner}=joints[i-1]
+   if(visibleOnly&&owner&&!owner.visible)continue
    const [x,y,z,rx,ry,rz]=pose(t),m=matrices[i]
    m.makeRotationFromEuler(q.set(rx,ry,rz)).setPosition(x,y,z)
    m.premultiply(bind).multiply(inv)
@@ -34,10 +35,11 @@ export function freeze(parts,t=0){
 // The colour and depth of the stationary city are reused between camera changes.
 // Populate both the mirror and the final image with the same, current pose.
 export function stage(R,parts,U,reflect,quadCam){
- const size=joints.length+1,texels=new Float32Array(size*16)
- const skin=new T.DataTexture(texels,4,size,T.RGBAFormat,T.FloatType)
+ // Sixteen transforms per scanline, including on small WebGL 2 devices.
+ const rows=Math.ceil((joints.length+1)/16),texels=new Float32Array(rows*256)
+ const skin=new T.DataTexture(texels,64,rows,T.RGBAFormat,T.FloatType)
  const calc=palette(texels)
- function pose(t){calc(t);skin.needsUpdate=true}
+ function pose(t){calc(t,true);skin.needsUpdate=true}
  U.bones={value:skin}
  const actors=new T.Scene(),animated=parts.filter(p=>p.active)
  const vertexShader=`
@@ -48,7 +50,7 @@ export function stage(R,parts,U,reflect,quadCam){
  varying float B;
  void main(){
   int row=int(joint+.5);
-  mat4 transform=mat4(texelFetch(bones,ivec2(0,row),0),texelFetch(bones,ivec2(1,row),0),texelFetch(bones,ivec2(2,row),0),texelFetch(bones,ivec2(3,row),0));
+  mat4 transform=mat4(texelFetch(bones,ivec2((row%16)*4+0,row/16),0),texelFetch(bones,ivec2((row%16)*4+1,row/16),0),texelFetch(bones,ivec2((row%16)*4+2,row/16),0),texelFetch(bones,ivec2((row%16)*4+3,row/16),0));
   P=(transform*vec4(position,1.)).xyz;
   N=mat3(transform)*normal;
   C=tint;B=warmth;
@@ -81,7 +83,7 @@ export function stage(R,parts,U,reflect,quadCam){
   varying vec2 v;
   void main(){
    v=uv;int i=int(joint+.5);
-   mat4 m=mat4(texelFetch(bones,ivec2(0,i),0),texelFetch(bones,ivec2(1,i),0),texelFetch(bones,ivec2(2,i),0),texelFetch(bones,ivec2(3,i),0));
+   mat4 m=mat4(texelFetch(bones,ivec2((i%16)*4+0,i/16),0),texelFetch(bones,ivec2((i%16)*4+1,i/16),0),texelFetch(bones,ivec2((i%16)*4+2,i/16),0),texelFetch(bones,ivec2((i%16)*4+3,i/16),0));
    vec4 p=m*vec4(position,1.);
    p.y=position.y;
    gl_Position=projectionMatrix*viewMatrix*p;
