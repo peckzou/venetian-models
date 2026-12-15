@@ -1,3 +1,4 @@
+import {gait,performanceAt,beat} from './motion.js'
 import * as T from 'three'
 import walkers from './crowd.json' with {type:'json'}
 
@@ -100,14 +101,38 @@ function person(g,x,y,z,a,o={}){
  if(anim)moving++
  const joint=(parent,x,y,z,fn)=>{let m=grp(parent,x,y,z);return anim?rig(m,fn):m}
  const rate=1.12+rand()*.51
- const stride=t=>phase+t*(o.speed||1.08)*pi/(.602*s)
+ const speed=o.speed||1.08
+ const chat=pose==='talk'||pose==='drink'
+ let last,action,steps
+ function sample(t){
+  if(t!==last){
+   last=t
+   action=performanceAt(t,phase,rate,o.partner)
+   if(walk)steps=gait(phase/tau+t*speed/s)
+  }
+  return action
+ }
+ const leg=(t,side)=>{sample(t);return side<0?steps.left:steps.right}
  if(walk)rig(root,t=>{
   const [x,z,turn]=route(t*(o.speed||1.08)+(o.offset||0),walk,o.lane??.391)
-  return [x/s,.017*(1-cos(2*stride(t))),z/s,0,turn,0]
+  sample(t)
+  return [x/s,steps.rise,z/s,0,turn,0]
  })
  if(y>.5)shade(root,sit?.46:.52)
- const body=joint(root,0,hip,0,t=>[0,0,0,.017*sin(t*rate+phase),walk?sin(stride(t))*.102:.06*sin(t*rate*.67+phase),.014*sin(t+phase)])
- body.rotation.x=sit?.095:boat?.071:0
+ const body=joint(root,0,hip,0,t=>{
+  const m=sample(t)
+  if(boat){
+   const stroke=t*1.58+o.stroke
+   return [0,0,0,.072+.092*cos(stroke),.28*sin(stroke),.086*cos(stroke)]
+  }
+  if(walk)return [0,0,0,.048+m.breath,.107*steps.swing,.027*sin(tau*(phase/tau+t*speed/s))]
+  if(o.leash)return [0,0,0,m.breath,0,0]
+  if(pose==='guitar')return [0,0,0,.045+.023*sin(t*5.6),.042*sin(t*2.8),.052*sin(t*2.8)]
+  const sway=sin(t*rate*.67+phase)
+  return [0,0,0,(sit?.07:0)+m.breath+(chat?.077*m.speaking:0),
+   .052*sway+(pose==='photo'?.19*m.glance:0),.023*sway]
+ })
+ if(!anim)body.rotation.x=sit?.095:0
  const w=girl?.169:.191,hips=girl?.172:.159
  profile(body,sk?shirt:pants,[[-.072,hips*.81,.094],[.013,hips,.121],[.121,.15,.111]],12)
  let form=[[.04,hips+.011,.13],[.167,girl?.143:.17,.113],[.329,w,.138,.01],[.476,w+.011,.114],[.515,w-.015,.097],[.546,.076,.069]]
@@ -141,8 +166,13 @@ function person(g,x,y,z,a,o={}){
   profile(body,c,[[.488,.14,.139],[.556,.117,.112],[.591,.104,.101]],12)
   box(body,c,.066,.377,.14,.087,.328,.028).rotation.z=.18
  }
- const face=joint(body,0,.682,.028,t=>[0,0,0,.043*sin(1.41*t+phase),.19*sin(.823*t+phase),.031*sin(t*rate+phase)])
- face.rotation.y=o.look??(rand()-.5)*.62;face.rotation.x=o.nod??(pose==='map'?.285:0)
+ const face=joint(body,0,.682,.028,t=>{
+  const m=sample(t)
+  const dip=pose==='drink'?-.16*m.sip:pose==='map'?-.32*m.glance:chat?m.nod:pose==='guitar'?.088*sin(5.6*t):0
+  return [0,0,0,dip+.026*sin(1.41*t+phase),pose==='photo'?0:
+   (chat?.085:.16)*sin(.823*t+phase)+(walk?.29*m.glance:0),.029*sin(t*rate+phase)]
+ })
+ face.rotation.y=o.look??(rand()-.5)*.62;if(pose==='photo'||pose==='drink')face.rotation.y*=.15;face.rotation.x=o.nod??(pose==='map'?.285:0)
  if(child)face.scale.setScalar(1.144)
  profile(face,skin,[[-.128,.038,.052,.044],[-.098,.078,.085,.027],[-.047,.098,.102,.013],[.029,.103,.111,.008],[.099,.095,.103],[.136,.054,.063]],14)
  for(let side of [-1,1]){
@@ -179,25 +209,41 @@ function person(g,x,y,z,a,o={}){
  const step=o.step??(sit||boat||pose!=='idle'?0:(rand()-.5)*.483)
  for(let side of [-1,1]){
   let X=side*.087,move=side*step,spread=boat?.212:.12
-  const thigh=joint(root,X,hip,0,t=>[0,0,0,walk?-side*.366*sin(stride(t)):0,0,0])
+  const thigh=joint(root,X,hip,0,t=>[0,0,0,walk?leg(t,side)[0]:0,0,0])
   let knee=sit?[X*.45,-.089,.421]:[side*(spread-.094)*.66,-.412,move*.56+(walk?.019:.042)]
   let cut=sk?skin:pants
   limb(thigh,cut,[0,0,0],knee,.089,.106,.068,.072)
-  const shin=joint(thigh,...knee,t=>[0,0,0,walk?.54*max(0,side*cos(stride(t))):0,0,0])
+  const shin=joint(thigh,...knee,t=>[0,0,0,walk?leg(t,side)[1]:0,0,0])
   let ankle=[side*spread-X-knee[0],.101-hip-knee[1]+abs(move)*.047,(sit?.529:move)-knee[2]]
   limb(shin,cut,[0,.021,0],ankle,.068,.071,.046,.057)
-  let foot=grp(shin,...ankle,side*.119)
+  let foot=walk?joint(shin,...ankle,t=>[0,0,0,leg(t,side)[2],0,0]):grp(shin,...ankle,side*.119)
   profile(foot,feet,[[-.092,.064,.132,.056],[-.056,.064,.137,.06],[-.027,.062,.119,.044],[.022,.045,.06,.005]],10)
   profile(foot,feet===white?leather:0x1d1720,[[-.097,.064,.135,.057],[-.078,.065,.136,.057]],10)
-  const shoulder=joint(body,side*w,.438,0,t=>[0,0,0,walk?side*.36*sin(stride(t)):.029*sin(rate*t+phase),0,0])
+  const sipping=pose==='drink'&&side===1
+  const seller=job==='vendor'&&side===1
+  const lead=o.leash&&side===-1
+  const shoulder=joint(body,side*w,.438,0,t=>{
+   const m=sample(t)
+   if(walk)return [0,0,0,side*.33*steps.swing,0,0]
+   if(lead)return [0,0,0,0,0,0]
+   if(seller)return [0,0,0,-.49*m.speaking,.18*m.speaking,0]
+   if(o.feed&&side===1)return [0,0,0,-.91*beat(t%13,.35,1.64,.4),0,0]
+   if(boat||pose==='photo'||pose==='map')return [0,0,0,0,0,0]
+   if(sipping)return [0,0,0,-.62*m.sip,-.13*m.sip,0]
+   if(pose==='tray'&&side===-1)return [0,0,0,-m.breath,0,-.023*sin(t*rate*.67+phase)]
+   const gesture=chat?m.speaking*(side===1?m.accent:1-m.accent):0
+   return [0,0,0,m.breath-.21*gesture,side*.18*gesture,side*.1*gesture]
+  })
   let elbow=[side*.045,-.305,-.04-side*step*.42],hand=[side*.033,-.594,.066-side*step]
   if(sit||pose==='talk'){elbow=[side*.061,-.277,.114];hand=[-side*.044,-.176,.372]}
   if(pose==='map'){elbow=[side*.053,-.295,.05];hand=[-side*.043,-.118,.314]}
   if(pose==='photo'){elbow=[side*.067,-.184,.199];hand=[-side*.103,.107,.279]}
-  if(pose==='drink'&&side===1){elbow=[.049,-.265,.16];hand=[-.075,-.017,.283]}
+  if(lead){elbow=[-.083,-.278,-.103];hand=[-.17,-.49,.08]}
+  if(sipping||seller){elbow=[.049,-.265,.16];hand=[-.075,-.017,.283]}
   if(pose==='tray'&&side===-1){elbow=[-.134,-.266,.067];hand=[-.232,-.147,.328]}
-  if(pose==='wave'&&side===1){elbow=[.241,-.103,.119];hand=[.274,.196,.151]}
-  if(pose==='oar'){elbow=[side*.09,-.235,.151];hand=[side===1?.162:-.004,side===1?-.273:-.082,.382]}
+  if(o.feed&&side===1){elbow=[.04,-.28,.12];hand=[-.02,-.435,.343]}
+  else if(pose==='wave'&&side===1){elbow=[.241,-.103,.119];hand=[.274,.196,.151]}
+  if(pose==='oar'){elbow=[side*.09,-.235,.151];hand=side===1?[.10,-.279,.315]:[.04,0,.416]}
   if(pose==='guitar'){elbow=[side*.105,-.229,.054];hand=side>0?[.218,-.065,.239]:[.122,-.278,.239]}
   let sleeve=boat?white:shirt,short=boat||!coat&&!server&&randSleeve()
   function randSleeve(){return (phase%1)<.35}
@@ -207,18 +253,54 @@ function person(g,x,y,z,a,o={}){
    const point=u=>elbow.map(j=>j*u)
    limb(shoulder,navy,point(.071+i*.32),point(.236+i*.32),.083-i*.006,.084-i*.006,.08-i*.006,.08-i*.006)
   }
-  const fore=joint(shoulder,...elbow,t=>{let f=sin(t*rate+phase)
-   return [0,0,0,pose==='drink'&&side===1?-.54*max(0,f)**3:pose==='talk'||pose==='guitar'?f*(pose==='guitar'?.163:.22):0,0,pose==='wave'&&side===1?f*.32:0]})
+  const fore=joint(shoulder,...elbow,t=>{
+   const m=sample(t)
+   if(lead||o.feed)return [0,0,0,0,0,0]
+   if(seller)return [0,0,0,-.22*m.speaking,0,0]
+   if(sipping)return [0,0,0,-.29*m.sip,0,0]
+   if(walk)return [0,0,0,-.19+.13*side*steps.swing,0,0]
+   if(pose==='guitar')return side<0?[0,0,0,.29*sin(11.2*t),0,.12*sin(11.2*t)]:[0,0,0,.035*sin(2.8*t),.095*m.glance,0]
+   if(chat)return [0,0,0,-m.speaking*(.12+.34*(side===1?m.accent:1-m.accent)),0,side*.14*m.speaking]
+   return [0,0,0,0,0,pose==='wave'&&side===1?m.wave*.39:0]
+  })
   const tip=hand.map((v,i)=>v-elbow[i])
   orb(fore,short?skin:sleeve,0,0,0,.059,.059,.06)
   limb(fore,short?skin:sleeve,[0,0,0],tip,.057,.057,.039,.04)
   let palm=grp(fore,...tip)
   orb(palm,skin,0,0,0,.044,.063,.047);pea(palm,skin,-side*.032,.006,.029,.018,.035,.023)
-  if(pose==='drink'&&side===1)cup(palm,-.05,.014,.024)
+  if(sipping){
+   const wrist=joint(palm,0,0,0,t=>[0,0,0,.91*sample(t).sip+.32*sample(t).sip**5,0,0])
+   cup(wrist,-.05,.014,.024)
+  }
+  if(lead){
+   const grip=g.worldToLocal(palm.localToWorld(new T.Vector3())).toArray()
+   ring(palm,leather,0,.036,0,.057,.009)
+   const slack=[6.026,1.18,-8.93]
+   rod(g,leather,[6.139,1.265,-9.413],slack,.009)
+   rod(g,leather,slack,grip,.009)
+  }
+  if(seller){
+   orb(palm,o.fruit,0,.094,.026,.068,.071,.066)
+   rod(palm,leather,[0,.142,.026],[.014,.188,.026],.006)
+   pea(palm,green,.036,.167,.027,.036,.009,.018)
+  }
+  if(o.shopping&&side===-1){
+   const basket=joint(palm,0,0,0,t=>[0,0,0,-sample(t).breath,0,0])
+   for(const k of [-1,1])rod(basket,leather,[0,0,0],[0,-.148,k*.125],.012)
+   cyl(basket,straw,0,-.234,0,.122,.18,.16,12)
+   for(let k=0;k<3;k++)cyl(basket,leather,0,-.29+k*.066,0,.131+.014*k,.009)
+   for(let k=0;k<5;k++)orb(basket,k%2?crimson:gold,.09*cos(k*1.257),-.13,.09*sin(k*1.257),.052)
+  }
   if(pose==='tray'&&side===-1){
    cyl(palm,0xd7a367,0,.072,0,.238,.021,.244,16)
    for(let i of [-1,1]){cyl(palm,cream,.106*i,.09,0,.084,.014);cup(palm,.106*i,.129,0)}
    cyl(palm,0xd97432,0,.152,.118,.034,.143,.044);rod(palm,cream,[0,.204,.118],[.042,.29,.118],.005)}
+ }
+ if(boat){
+  // Shaft and hands share the torso transform through the whole stroke.
+  const shaft=body
+  rod(shaft,leather,[-.315,.542,.453],[2.29,-1.103,-.142],.033)
+  limb(shaft,0xaa6034,[1.91,-.863,-.055],[2.53,-1.255,-.197],.05,.023,.109,.026)
  }
  if(pose==='photo'){box(body,ink,0,.563,.28,.203,.127,.098);box(body,shoe,0,.634,.28,.091,.044,.072)
  cyl(body,navy,0,.566,.358,.054,.101,.059,14).rotation.x=pi/2
@@ -273,19 +355,24 @@ for(const [x,z,yaw,s] of walkers){
  background(zones.get(id),x,x>261&&x<391&&z>159&&z<259?.888:.854,z,yaw,s)
 }
 for(const g of zones.values())finish(g)
-function pigeon(parent,x,y,z,a,animate){
+function pigeon(parent,x,y,z,a,animate,flight=0){
  const g=grp(parent,x,y,z,a),phase=rand()*tau
+ // Pigeons near the child startle in a staggered ripple, then settle.
+ const hop=t=>beat(t%13,1.6+flight*.19,1.46,.5)
+ if(flight)rig(g,t=>[0,.51*hop(t),.15*hop(t),0,0,0])
  shade(g,.149)
  let b=grp(g,0,.087,0)
- if(animate)rig(b,t=>[0,0,0,.83*max(0,sin(t*3.7+phase))**4,.24*sin(t*2+phase),0])
+ if(animate)rig(b,t=>[0,0,0,.83*(1-hop(t))*beat((t+phase)%5,0,3.4)*max(0,sin(t*5.7+phase))**4-.24*hop(t),.34*sin(t*2+phase),0])
  let c=choose([0x606179,0x48485c,0x9898a2,0xcecbc2])
  orb(b,c,0,.012,0,.061,.076,.126)
  orb(b,0x356268,0,.064,.073,.045,.083,.049).rotation.x=.31
  orb(b,ink,0,.121,.083,.046,.043,.049)
  rod(b,gold,[0,.117,.12],[0,.11,.163],.01)
  for(let i of [-1,1]){
-  orb(b,c,.039*i,.031,-.042,.031,.049,.119).rotation.x=.16
-  box(b,ink,.058*i,.042,-.076,.015,.067,.021).rotation.x=.42
+  const wing=grp(b,.039*i,.044,-.015)
+  if(flight)rig(wing,t=>[0,0,0,0,-i*1.26*hop(t),i*hop(t)*(.55+.92*sin(t*28+phase))])
+  orb(wing,c,0,-.013,-.027,.031,.049,.119).rotation.x=.16
+  box(wing,ink,.019*i,-.002,-.061,.015,.067,.021).rotation.x=.42
   pea(b,straw,.038*i,.128,.098,.006)
   rod(g,crimson,[.021*i,0,.02],[.021*i,.078,0],.006)
  }
@@ -295,15 +382,17 @@ function dog(g,x,y,z,a){
  let b=grp(g,x,y,z,a),tan=0xc88242
  orb(b,tan,0,.298,0,.123,.137,.299)
  orb(b,cream,0,.336,.193,.105,.158,.111)
- orb(b,tan,0,.466,.236,.114,.113,.119)
- orb(b,cream,0,.434,.321,.068,.055,.097);orb(b,ink,0,.464,.404,.042,.027,.024)
+ const curious=t=>beat(t%8.8,1.2,3.4)
+ const head=rig(grp(b,0,.38,.21),t=>[0,0,0,.31*sin(t*1.85)-.42*curious(t),.54*curious(t),.21*curious(t)])
+ orb(head,tan,0,.086,.026,.114,.113,.119)
+ orb(head,cream,0,.054,.111,.068,.055,.097);orb(head,ink,0,.084,.194,.042,.027,.024)
  for(let s of [-1,1]){
-  orb(b,ink,s*.049,.49,.331,.014)
-  orb(b,leather,s*.092,.428,.246,.044,.096,.061)
+  orb(head,ink,s*.049,.11,.121,.014)
+  orb(head,leather,s*.092,.048,.036,.044,.096,.061)
   for(let u of [-1,1]){rod(b,tan,[s*.065,.285,u*.184],[s*.074,.042,u*.196],.037)
    orb(b,cream,s*.074,.038,u*.196+.02,.043,.033,.072)}
  }
- let tail=rig(grp(b,0,.313,-.207),t=>[0,0,0,0,.53*sin(8*t),0])
+ let tail=rig(grp(b,0,.313,-.207),t=>[0,0,0,0,(.17+.51*curious(t))*sin(10*t),0])
  rod(tail,tan,[0,0,0],[0,.206,-.148],.027);orb(tail,cream,0,.207,-.148,.03,.046,.039)
  cyl(b,crimson,0,.381,.213,.116,.036)
 }
@@ -313,17 +402,17 @@ let diner=0
 for(let x of [-3.77,-1.528,1.528,3.77])for(let side of [-1,1]){
  if(x===1.528&&side===-1)continue
  let i=diner++
- person(cf,x+side*.74,.879,2.21,-side*pi/2,{sit:true,anim:true,pose:choose(['drink','talk']),girl:[1,2,4,6].includes(i),look:side*.23,hat:i===4?navy:0,top:[0x395b76,0xc92d37,0xf0ad47,0x215451,0xeddaba,0x88b6bf,0x793e68][i]})
+ person(cf,x+side*.74,.879,2.21,-side*pi/2,{sit:true,anim:true,pose:choose(['drink','talk']),partner:10+x*1.7+(side>0?4.4:0),girl:[1,2,4,6].includes(i),look:side*.23,hat:i===4?navy:0,top:[0x395b76,0xc92d37,0xf0ad47,0x215451,0xeddaba,0x88b6bf,0x793e68][i]})
 }
 person(cf,-.025,.876,1.984,.072,{job:'waiter',pose:'tray',hat:0,anim:true})
 for(let x of [-2.76,3.41])person(cf,x,.916,-1.349,.122,{job:'waiter',pose:'talk',anim:true,hat:0})
 person(cf,2.293,.912,.202,-.94,{girl:true,pose:'drink',hat:0})
 for(let [x,z,a,pose] of [[-.155,.862,.119,'photo'],[1.08,.791,-.51,'wave'],[2.36,.66,1.641,'talk'],[3.156,.633,-1.217,'talk'],[-2.23,-.352,-1.574,'idle'],[-3.549,-.467,-1.654,'idle'],[4.417,-.399,-1.5,'idle'],[-5.069,.489,1.57,'idle']]){
  let stair=Math.round(x/.317)*.317
- person(canal,x,3.632-.055*stair**2,z-18,a,{pose,anim:true,hat:x===1.08?crimson:0,top:x===1.08?crimson:undefined})
+ person(canal,x,3.632-.055*stair**2,z-18,a,{pose,partner:x===2.36?0:4.4,anim:true,hat:x===1.08?crimson:0,top:x===1.08?crimson:undefined})
 }
-for(let [side,z,a,pose] of [[1,-1.39,-1.299,'photo'],[1,-2.82,-.277,'map'],[1,-8.02,-1.091,'talk'],[1,-7.109,-2.69,'talk'],[-1,-11.281,1.311,'idle'],[-1,-12.346,1.079,'photo'],[1,-14.268,2.9,'idle'],[-1,-22.9,0,'wave'],[1,-24.8,1.76,'idle']]){
- person(canal,side*6.323,.873,z,a,{pose,anim:true,child:z===-7.109,hat:z===-2.82?navy:0,top:z===-1.39?0xffc052:undefined})
+for(let [side,z,a,pose] of [[1,-1.39,-1.299,'photo'],[1,-2.82,-.277,'map'],[1,-8.02,-.39,'talk'],[1,-7.109,-2.69,'talk'],[-1,-11.281,1.311,'idle'],[-1,-12.346,1.079,'photo'],[1,-14.268,2.9,'idle'],[-1,-22.9,0,'wave'],[1,-24.8,1.76,'idle']]){
+ person(canal,side*6.323,.873,z,a,{pose,leash:z===-8.02,partner:z===-8.02?0:4.4,anim:true,child:z===-7.109,hat:z===-2.82?navy:0,top:z===-1.39?0xffc052:undefined})
 }
 for(let side of [-1,1]){
  for(let j=0;j<13;j++)background(canal,side*6.379,.865,-24-j*2.882+rand()*.764,rand()<.51?pi:0,.91+rand()*.154)
@@ -331,14 +420,9 @@ for(let side of [-1,1]){
 }
 for(let i of [0,1,2])pigeon(canal,5.958,.877,-4-i*.417,i*2.19,true)
 dog(canal,6.201,.871,-9.21,pi)
-rod(canal,leather,[6.218,1.294,-9.045],[6.174,1.83,-8.229],.009)
 function gondola(g,x,z,r,anim=true,guests=true){
  const b=grp(g,x,0,z,r)
- person(b,-.01,.263,-2.91,.137,{job:'boat',anim,pose:'oar',hat:crimson,look:.035,skin:0xd49062,hair:0x40261c})
- let shaft=grp(b,.135,1.398,-2.551)
- if(anim)rig(shaft,t=>[0,0,0,0,.112*sin(t*1.37),.061*sin(t*1.37+.6)])
- rod(shaft,leather,[-.397,.207,0],[1.907,-1.394,-.461],.036)
- limb(shaft,0xaa6034,[1.385,-1.047,-.36],[2.041,-1.491,-.491],.052,.024,.111,.026)
+ person(b,-.01,.263,-2.91,0,{job:'boat',stroke:((g.bone||0)%13)*.73,anim,pose:'oar',hat:crimson,look:.035,skin:0xd49062,hair:0x40261c})
  if(guests){
  for(let s of [-1,1])person(b,s*.276,.153,1.428,-s*.12,{sit:true,seat:.377,pose:s>0?'wave':'idle',anim,girl:s>0,hat:s>0?crimson:0,look:-s*.48,top:s>0?0xe53b3b:0x588fac,hair:s>0?0x6e3421:0x392418,s:s>0?.934:1.02})
  person(b,-.09,.157,-1.241,-.41,{sit:true,seat:.372,pose:'photo',top:0xf4bc4a,anim,hat:0})
@@ -422,9 +506,9 @@ for(let i of [-1,0,1]){
  }
  for(let j=-2;j<=2;j++)box(b,0xca8047,j*.811,.487,1.38,.766,.66,.038)
  for(let t of [-1,1]){crate(b,t*1.631,.043,1.8,i+2);crate(b,t*1.631,.267,1.8,i+3)}
- person(market,i*5.33,.854,-5.286,.142,{job:'vendor',pose:'talk',anim:true,hat:i?0:navy,top:i===0?cream:0x4d83a1})
- person(market,i*5.33-.916,.854,-2.781,2.8,{pose:'talk',girl:true,anim:true,coat:false,hat:crimson,skirt:true})
- person(market,i*5.33+.465,.854,-2.761,-2.531,{pose:'idle',pack:true,anim:true})
+ person(market,i*5.33,.854,-5.286,.142,{job:'vendor',fruit:[0xe59525,0xd64325,0x9bba3c][i+1],partner:4+i*2.53,pose:'talk',anim:true,hat:i?0:navy,top:i===0?cream:0x4d83a1})
+ person(market,i*5.33-.916,.854,-2.781,2.8,{pose:'talk',partner:8.4+i*2.53,girl:true,anim:true,coat:false,hat:crimson,skirt:true})
+ person(market,i*5.33+.465,.854,-2.761,-2.531,{pose:'idle',shopping:true,pack:true,anim:true})
 }
 for(let i of [-1,1])lamp(stalls,i*8.54,4.107,-3,true)
 for(let i=0;i<19;i++){
@@ -437,6 +521,7 @@ for(let i=0;i<8;i++){
 for(let j=0;j<7;j++)pigeon(market,rand()*6-3,.864,1.893+rand()*.967,rand()*tau,true)
 finish(stalls);finish(market)
 const sf=zone('Gran Caffè · San Marco',330,241,.369)
+const terrace=zone('Vita · Gran Caffè',330,241,.369,true)
 for(let i=-6;i<=6;i++){
  let b=grp(sf,i*6.25,.867,0)
  cyl(b,leather,0,1.433,0,.048,2.91)
@@ -452,11 +537,15 @@ for(let i=-6;i<=6;i++){
   for(let u of [-1,1]){
    cyl(a,leather,0,.414,u*.655,.043,.848)
    cyl(a,crimson,0,.451,u*.655,.244,.053)
-   if(rand()<.667)person(a,0,0,u*.672,u>0?pi:0,{sit:true,pose:choose(['drink','talk'])})
+   if(rand()<.667){
+    const animated=abs(i)<=3
+    const chair=animated?grp(terrace,i*6.25+1.14*t,.867,0):a
+    person(chair,0,0,u*.672,u>0?pi:0,{sit:true,anim:animated,partner:14+i*1.5+t+(u>0?4.4:0),pose:choose(['drink','talk'])})
+   }
   }
  }
 }
-finish(sf)
+finish(sf);finish(terrace)
 const plaza=zone('Vita · Piazza San Marco',359,194,.414,true)
 person(plaza,1.23,.896,1.68,-1.34,{anim:true,pose:'guitar',hat:crimson,top:0x28778c,girl:false})
 box(plaza,leather,.58,.952,1.681,.433,.141,1.135)
@@ -466,9 +555,17 @@ for(let i=0;i<12;i++){
  let x=(i%4-1)*1.54+sin(i*1.993)*.54,z=floor(i/4)*1.426-4.63+.65*cos(i*3.01)
  person(plaza,x,.878,z,choose([0,-.42,1.641]),{pose:choose(['photo','idle','talk']),anim:true,child:i===4})
 }
-for(let i=0;i<18;i++)pigeon(plaza,-1.439+rand()*2.54,.919,rand()*3+.662,rand()*tau,true)
+for(let i=0;i<18;i++)pigeon(plaza,-1.439+rand()*2.54,.919,rand()*3+.662,rand()*tau,true,i%3===0?1+i/3:0)
 for(let i=0;i<7;i++)person(plaza,0,.889,-6.41,pi/2,{anim:true,step:0,walk:17,offset:i*5.223,speed:1.14})
-person(plaza,-2.61,.893,.102,1.01,{anim:true,child:true,pose:'wave',top:0xf7b92a})
+person(plaza,-2.61,.893,.102,1.01,{anim:true,child:true,pose:'wave',feed:true,top:0xf7b92a})
+for(let i=0;i<29;i++){
+ const drop=(i%7)*.063, x=-2.51+.18*cos(i*7),z=.25+.08*sin(i*2)
+ const crumb=rig(grp(plaza,x,1.65,z),t=>{
+  const u=min(1,max(0,(t%13-1.05-drop)/.85))
+  return [u*(.9+.53*cos(i*2)),t%13<1.05+drop||t%13>9+i%4?-1:.3*u-1.018*u*u,u*(.79+.49*sin(i)),0,0,0]
+ })
+ pea(crumb,straw,0,0,0,.014,.011,.018)
+}
 person(plaza,-3.343,.889,-.519,1.19,{anim:true,pose:'idle',girl:true,top:0xb32d35})
 finish(plaza)
 const regatta=zone('Vita · Canal Grande',151,-228,-.661,true)

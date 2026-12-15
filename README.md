@@ -1,6 +1,6 @@
 # 交互式 3D 场景
 
-[乘贡多拉游大运河](https://peckzou.github.io/venetian-models/venice/#ride) · [下载静态模型](https://github.com/peckzou/venetian-models/releases/tag/v1.0.0)
+[乘贡多拉游大运河](https://peckzou.github.io/venetian-models/venice/#ride) · [下载新版水城工程与模型](https://github.com/peckzou/venetian-models/releases/latest) · [早期静态模型](https://github.com/peckzou/venetian-models/releases/tag/v1.0.0)
 
 | 项目 | 场景 |
 | --- | --- |

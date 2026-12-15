@@ -134,6 +134,10 @@ button:active,#ride:active{transform:scale(.94)}
  #photoInfo{font-size:12px}
 }
 @media(min-width:651px) and (max-width:730px){strong{font-size:17px;letter-spacing:.16em}}
+.heading{display:flex;gap:12px;align-items:center}
+#detail{width:auto;height:36px;padding:0 14px;background:var(--glass);border:var(--line);font-size:13px;color:var(--gold)}
+#detail:hover{background:var(--ink)}
+@media(max-height:540px){.heading{gap:5px}#detail{height:32px;padding:0 9px}}
 </style><canvas></canvas>
 <div id=loading role=status><span>正在载入威尼斯…</span></div>
 <header><svg viewBox="0 0 48 48"><path d="M3 35Q12 31 22 35T45 35M7 40Q13 37 22 40T41 40M8 33V22H34V34M11 22V18H31V22M12 18Q12 9 21 8Q30 9 30 18M18 18Q18 10 21 8Q24 10 24 18M21 8V3M19 5H23M12 32V26Q14 23 16 26V32M20 33V26Q22 23 24 26V34M28 34V26Q30 23 32 26V34M36 34V14H42V34M35 14L39 4L43 14ZM39 17V20"/></svg><strong>VENEZIA</strong>
@@ -151,7 +155,7 @@ button:active,#ride:active{transform:scale(.94)}
 <a id=save download><svg viewBox="0 0 24 24"><path d="M12 3V15M7 10L12 15L17 10M4 16V20H20V16"/></svg>保存照片</a></div>
 </dialog>
 <aside><button id=north title="朝北"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" stroke-dasharray="1 5" opacity=".48"/><path fill="#ffeac8" d="M20 4L26 23L20 20L14 23Z"/><path d="M14 23L20 36L26 23"/></svg></button><div class=zoom><button id=plus title="放大"><svg viewBox="0 0 24 24"><path d="M4 12H20M12 4V20"/></svg></button><button id=minus title="缩小"><svg viewBox="0 0 24 24"><path d="M4 12H20"/></svg></button></div><span id=alt></span></aside>
-<div class=credit><a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a></div><footer><article><div class=location aria-live=polite><h1>威尼斯全城</h1><em>Venezia</em></div>
+<div class=credit><a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a></div><footer><article><div class=location aria-live=polite><div class=heading><h1>威尼斯全城</h1><button id=detail hidden>近看</button></div><em>Venezia</em></div>
 <div class=actions><button id=places aria-expanded=false aria-controls=destinations><svg viewBox="0 0 24 24"><path d="M3 5L9 3L15 5L21 3V19L15 21L9 19L3 21Z M9 3V19M15 5V21"/></svg>选择地点<svg viewBox="0 0 24 24"><path d="M5 15L12 8L19 15"/></svg></button>
 <button id=ride aria-pressed=false><svg viewBox="0 0 24 24"><path d="M2 10Q5 16 18 13L22 6L20 14Q15 20 5 15Z M19 10H22 M19 8H22 M7 11L10 4 M4 20Q7 18 10 20T17 20T22 19"/></svg><span>乘贡多拉</span></button></div></article><section><nav id=destinations aria-label="游览地点"></nav><small>拖动旋转　右键平移　滚轮缩放</small></section></footer><script>
 document.querySelector('#loading').prepend(document.querySelector('header svg').cloneNode(true))

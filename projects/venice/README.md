@@ -16,7 +16,11 @@
 
 ## 城市生活
 
-全城安排了 1,722 名风格化人物，其中 154 名人物有动作。网页中人物和船只按预设路径和姿势活动，远处人群以静态模型呈现。镜头拉远后会按距离隐藏人物，靠近街区时重新显示。
+全城安排了 1,722 名风格化人物，其中 171 名人物有动作。网页中人物和船只按预设路径和姿势活动，远处人群以静态模型呈现。镜头拉远后会按距离隐藏人物，靠近街区时重新显示。
+
+点击地点名旁的“近看”，可以切换到[蔬果摊前](https://peckzou.github.io/venetian-models/venice/#fruit)、[水岸午茶](https://peckzou.github.io/venetian-models/venice/#espresso)、[广场乐手](https://peckzou.github.io/venetian-models/venice/#music)和[水巷散步](https://peckzou.github.io/venetian-models/venice/#dog)。点击“返回全景”即可回到原来的构图。
+
+行走时按距离计算支撑脚和摆动脚的位置，再求解髋、膝和踝关节角度。市场摊主与顾客、咖啡桌边的同伴轮流打手势和点头。船桨跟随船夫躯干和握桨的双手。广场上有小孩撒面包屑、鸽子短暂振翅的循环。动作是预设编排，角色没有自主对话系统。
 
 | 地点 | 生活场景 |
 | --- | --- |
@@ -60,6 +64,7 @@
 
 ```sh
 npm ci
+node motion.test.js
 npm run build
 node export.js
 node glb.js

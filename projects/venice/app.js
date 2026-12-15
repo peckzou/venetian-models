@@ -249,7 +249,18 @@ function selectRide(active){
  rideButton.querySelector('span').textContent=active?'下船':'乘贡多拉'
  document.body.classList.toggle('aboard',active)
 }
+const details={
+ 1:['music','广场乐手','Musica in piazza',359,1.76,195.38,5.45,-.61,.102],
+ 4:['espresso','水岸午茶','Al caffè',...local(-6.75,1.96,-2.23),3.55,rioAngle+1.52,.115],
+ 5:['dog','水巷散步','Passeggiata',...local(6.18,1.47,-8.67),3.46,rioAngle-2.42,.185],
+ 7:['fruit','蔬果摊前','Erberia',83+4.31*Math.sin(.756),2.14,-351-4.31*Math.cos(.756),3.12,-.831,.224]
+}
+const detailButton=$('#detail')
+let closeView=false,previousClose=false
+detailButton.onclick=()=>go(index,false,!closeView)
 function board(){
+ if(!riding)previousClose=closeView
+ detailButton.hidden=true
  showPlaces(false)
  previous=index
  transition=null
@@ -265,7 +276,7 @@ function board(){
  if(location.protocol.startsWith('http'))history.replaceState(null,'','#ride')
  force=true
 }
-rideButton.onclick=()=>riding?go(previous):board()
+rideButton.onclick=()=>riding?go(previous,false,previousClose):board()
 function rideView(boat){
  yaw=boat.heading+Math.PI+look
  cam.position.set(boat.x,1.79+boat.y,boat.z)
@@ -273,20 +284,25 @@ function rideView(boat){
  distance=8
 }
 
-onresize=()=>{let portrait=W<H;resize();force=true;if(atPreset&&(index===0||portrait!==(W<H)))go(index,true)}
-function go(i,first=false){
+onresize=()=>{let portrait=W<H;resize();force=true;if(atPreset&&(index===0||portrait!==(W<H)))go(index,true,closeView)}
+function go(i,first=false,near=false){
  if(picker.offsetWidth && $('nav').contains(document.activeElement))picker.focus()
  showPlaces(false)
+ closeView=!!(near&&details[i])
+ detailButton.hidden=!details[i]
+ detailButton.textContent=closeView?'返回全景':'近看'
+ const hash=closeView?details[i][0]:hashes[i]
  if(riding){
   selectRide(false)
   first=true
-  if(location.protocol.startsWith('http'))history.replaceState(null,'','#'+hashes[i])
+  if(location.protocol.startsWith('http'))history.replaceState(null,'','#'+hash)
  }
- let [zh,en,x,y,z,r,a,e]=places[i];index=i
+ let [zh,en,x,y,z,r,a,e]=closeView?details[i].slice(1):places[i];index=i
  atPreset=true
- if(W<H&&i===5){[x,y,z]=local(.38,2.112,-17.1);a=rioAngle-.024}
+ if(!closeView&&W<H&&i===5){[x,y,z]=local(.38,2.112,-17.1);a=rioAngle-.024}
  if(W<H&&i===3)x=49
- if(!first&&location.protocol.startsWith('http'))history.replaceState(null,'','#'+hashes[index])
+ if(W<H&&closeView&&i===1){x+=.69;z+=.48}
+ if(!first&&location.protocol.startsWith('http'))history.replaceState(null,'','#'+hash)
  $('h1').textContent=zh;$('em').textContent=en
  buttons.forEach((b,j)=>{b.classList.toggle('selected',i===j);b.setAttribute('aria-current',i===j?'location':'false')})
  goal.set(x,y,z);range=r*(i===0?Math.max(1,1.59*H/W*(W<H?.66:1)):W<H?1.275:1)
@@ -299,9 +315,17 @@ function manual(){
  if(transition){goal.copy(target);range=distance;az=yaw;el=angle;transition=null}
 }
 const hashes=['city','piazza','rialto','salute','caffe','rio','panorama','market']
-onhashchange=()=>{if(location.hash==='#ride')return board();let i=hashes.indexOf(location.hash.slice(1));if(i>=0)go(i)}
-let start=hashes.indexOf(location.hash.slice(1));if(start<0)start=5
-go(start,true);if(location.hash==='#ride')board();U.sun.value=0
+function openLink(first){
+ const hash=location.hash.slice(1)
+ const detail=Object.keys(details).find(i=>details[i][0]===hash)
+ if(detail)return go(Number(detail),first,true)
+ if(hash==='ride'&&!first)return board()
+ const i=hashes.indexOf(hash)
+ go(i<0?5:i,first)
+ if(hash==='ride')board()
+}
+onhashchange=()=>openLink(false)
+openLink(true);U.sun.value=0
 // Copy the WebGL buffer before the browser discards the completed frame.
 const photo=$('#photo'), postcard=$('#postcard'), picture=$('#postcard img')
 let capture=false,photoURL,noticeTimer
@@ -457,7 +481,7 @@ onkeydown=e=>{
  if(e.key==='Escape'){
   if(document.body.classList.contains('clean'))toggleUI()
   else if(picker.getAttribute('aria-expanded')==='true'){showPlaces(false);picker.focus()}
-  else if(riding)go(previous)
+  else if(riding)go(previous,false,previousClose)
   return
  }
  if(['w','a','s','d','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();pan(({a:42,d:-42,ArrowLeft:42,ArrowRight:-42})[e.key]||0,({w:42,s:-42,ArrowUp:42,ArrowDown:-42})[e.key]||0)}
