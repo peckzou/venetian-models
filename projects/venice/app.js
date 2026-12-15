@@ -302,8 +302,56 @@ const hashes=['city','piazza','rialto','salute','caffe','rio','panorama','market
 onhashchange=()=>{if(location.hash==='#ride')return board();let i=hashes.indexOf(location.hash.slice(1));if(i>=0)go(i)}
 let start=hashes.indexOf(location.hash.slice(1));if(start<0)start=5
 go(start,true);if(location.hash==='#ride')board();U.sun.value=0
+// Copy the WebGL buffer before the browser discards the completed frame.
+const photo=$('#photo'), postcard=$('#postcard'), picture=$('#postcard img')
+let capture=false,photoURL,noticeTimer
+photo.onclick=()=>{
+ showPlaces(false)
+ photo.disabled=true
+ capture=true
+ force=true
+}
+function takePhoto(){
+ capture=false
+ const name=$('h1').textContent, italian=$('em').textContent
+ const file='Venezia-'+(riding?'ride':hashes[index])+'-'+Date.now()+'.png'
+ function failed(){
+  photo.disabled=false
+  $('#notice').textContent='未能生成照片，请重试'
+  clearTimeout(noticeTimer)
+  noticeTimer=setTimeout(()=>$('#notice').textContent='',3000)
+ }
+ try{
+  canvas.toBlob(blob=>{
+   if(!blob)return failed()
+   photoURL=URL.createObjectURL(blob)
+   picture.alt=name
+   picture.src=photoURL
+   $('#postcard b').textContent=name
+   $('#photoInfo').textContent=italian
+   $('#save').href=photoURL
+   $('#save').download=file
+   photo.disabled=false
+   postcard.showModal()
+  },'image/png')
+ }catch{failed()}
+}
+$('#closePhoto').onclick=()=>postcard.close()
+postcard.onclick=e=>{
+ if(e.target!==postcard)return
+ const r=postcard.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)postcard.close()
+}
+postcard.onclose=()=>{
+ picture.removeAttribute('src')
+ $('#save').removeAttribute('href')
+ URL.revokeObjectURL(photoURL)
+ force=true
+ photo.focus({preventScroll:true})
+}
+
 function draw(now){
- requestAnimationFrame(draw);if(document.hidden)return
+ requestAnimationFrame(draw);if(document.hidden||postcard.open)return
  life.advance(now)
  if(transition){
  let t=clamp((now-transition.start)/1180,0,1),u=t*t*(3-2*t),a=transition
@@ -345,6 +393,7 @@ function draw(now){
  }
  if(y<=85){life.reflection(mirror);R.render(still,screenCamera)}else R.render(scene,cam)
  if(alive)life.draw(cam)
+ if(capture)takePhoto()
  if(!draw.ready){draw.ready=true;requestAnimationFrame(()=>$('#loading')?.remove())}
 }
 function orbit(x,y){
@@ -372,7 +421,7 @@ if(d&&dist()>0){scale(d/dist());if(!riding)pan(x/2,y/2)}else if(e.buttons==2||e.
 canvas.onpointerup=canvas.onpointercancel=e=>fingers.delete(e.pointerId)
 canvas.oncontextmenu=e=>e.preventDefault()
 canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(clamp(e.deltaY,-400,400)*.00142),e.x,e.y)}
-canvas.ondblclick=e=>{manual();pan(W/2-e.x,(H/2-e.y)/Math.max(.55,Math.sin(el)));scale(.57)}
+canvas.ondblclick=e=>{if(riding)return scale(.57);manual();pan(W/2-e.x,(H/2-e.y)/Math.max(.55,Math.sin(el)));scale(.57)}
 $('#plus').onclick=()=>scale(.733);$('#minus').onclick=()=>scale(1.364)
 $('#reset').onclick=()=>go(0)
 $('#sun').onclick=()=>{
@@ -403,7 +452,8 @@ function toggleUI(){
  $('#hide').setAttribute('aria-pressed',String(hidden))
 }
 onkeydown=e=>{
- if(e.target.tagName==='INPUT')return
+ if(postcard.open||e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return
+ if(e.key.toLowerCase()==='c'&&!e.repeat)photo.click()
  if(e.key==='Escape'){
   if(document.body.classList.contains('clean'))toggleUI()
   else if(picker.getAttribute('aria-expanded')==='true'){showPlaces(false);picker.focus()}
@@ -421,6 +471,13 @@ installSound(() => ({position: cam.position, yaw, day: U.sun.value, riding}), pl
 const slider=$('.volume input')
 if(slider){
  const level=document.createElement('output')
+ try{
+  const value=localStorage.getItem('venezia.volume')
+  if(value!==null)slider.value=value
+ }catch{}
+ slider.addEventListener('change',()=>{
+  try{localStorage.setItem('venezia.volume',slider.value)}catch{}
+ })
  slider.after(level)
  const update=()=>level.value=slider.value
  slider.addEventListener('input',update)

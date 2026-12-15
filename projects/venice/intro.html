@@ -112,6 +112,28 @@ button:active,#ride:active{transform:scale(.94)}
 #loading svg{width:62px;height:62px;stroke-width:1}
 #loading:after{content:'';width:86px;height:1px;background:linear-gradient(to right,transparent,#fff0ce,transparent);animation:pulse 1.45s infinite ease-in-out alternate}
 @keyframes pulse{from{opacity:.2;transform:scaleX(.6)}to{opacity:1;transform:scaleX(1.65)}}
+#photo{color:var(--gold)}
+#photo:disabled{opacity:.55;cursor:progress}
+#postcard{width:fit-content;max-width:94vw;max-height:95dvh;padding:9px;border:1px solid #ffedc455;border-radius:23px;color:var(--cream);background:#102b2d;box-shadow:0 18px 64px #02181980}
+#postcard::backdrop{background:#03191dbc;backdrop-filter:blur(9px)}
+#postcard img{display:block;max-width:calc(94vw - 20px);max-height:calc(95dvh - 104px);height:auto;width:auto;object-fit:contain;border-radius:15px;margin:auto;user-select:auto}
+#postcard .caption{display:flex;align-items:center;gap:14px;padding:13px 7px 5px;justify-content:space-between}
+#postcard b{font:500 17px "Noto Serif CJK SC",serif;letter-spacing:.08em}
+#photoInfo{font:italic 14px Georgia,serif;letter-spacing:.035em;color:#f3d8ad;margin-top:4px}
+#save{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--gold);color:var(--ink);border-radius:28px;height:44px;padding:0 16px;font:600 14px system-ui;text-decoration:none;white-space:nowrap}
+#save:hover{filter:brightness(1.09)}
+#closePhoto{position:absolute;top:17px;right:17px;background:var(--glass);border:var(--line)}
+#closePhoto:hover{background:var(--ink)}
+#notice{position:fixed;z-index:5;left:50%;top:24%;transform:translateX(-50%);background:var(--glass);border-radius:20px;padding:12px 18px;white-space:nowrap}
+#notice:empty{display:none}
+@media(max-width:369px){header>svg{display:none}.tools{margin:auto}}
+@media(max-width:480px),(max-height:450px){
+ #postcard .caption{gap:8px;padding:10px 3px 3px}
+ #postcard b{font-size:15px}
+ #save{padding:0 12px;font-size:13px}
+ #photoInfo{font-size:12px}
+}
+@media(min-width:651px) and (max-width:730px){strong{font-size:17px;letter-spacing:.16em}}
 </style><canvas></canvas>
 <div id=loading role=status><span>正在载入威尼斯…</span></div>
 <header><svg viewBox="0 0 48 48"><path d="M3 35Q12 31 22 35T45 35M7 40Q13 37 22 40T41 40M8 33V22H34V34M11 22V18H31V22M12 18Q12 9 21 8Q30 9 30 18M18 18Q18 10 21 8Q24 10 24 18M21 8V3M19 5H23M12 32V26Q14 23 16 26V32M20 33V26Q22 23 24 26V34M28 34V26Q30 23 32 26V34M36 34V14H42V34M35 14L39 4L43 14ZM39 17V20"/></svg><strong>VENEZIA</strong>
@@ -120,7 +142,14 @@ button:active,#ride:active{transform:scale(.94)}
 <button id=sun title="切换至日间" aria-label="切换至日间"><svg class=dusk viewBox="0 0 24 24"><path d="M2 16H22M6 20H18M6 16A6 6 0 0 1 18 16M12 3V6M4 7L6 9M20 7L18 9M2 12H3M21 12H22"/></svg><svg class=day viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5"/></svg><span>黄昏</span></button>
 <button id=pause title="暂停人物动作 (P)"><svg viewBox="0 0 24 24"><path class=hold d="M8 5V19M16 5V19" stroke-width="3"/><path class=play fill="currentColor" d="M6 4L19 12L6 20Z"/></svg></button>
 <button id=reset title="回到全城"><svg viewBox="0 0 24 24"><path d="M3 4V10H9M3 10A9 9 0 1 1 5 18"/></svg></button>
-<button id=hide title="隐藏界面 (H)"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button id=full title="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button></div></header>
+<button id=photo title="拍照 (C)" aria-label="拍照" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M5 7H7L9 4H15L17 7H19Q22 7 22 10V17Q22 20 19 20H5Q2 20 2 17V10Q2 7 5 7Z"/><circle cx="12" cy="13" r="4"/></svg></button><button id=hide title="隐藏界面 (H)"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button id=full title="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button></div></header>
+<div id=notice role=status></div>
+<dialog id=postcard aria-labelledby=photoTitle>
+<img alt="">
+<button id=closePhoto aria-label="关闭照片" autofocus><svg viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6"/></svg></button>
+<div class=caption><div><b id=photoTitle></b><div id=photoInfo></div></div>
+<a id=save download><svg viewBox="0 0 24 24"><path d="M12 3V15M7 10L12 15L17 10M4 16V20H20V16"/></svg>保存照片</a></div>
+</dialog>
 <aside><button id=north title="朝北"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" stroke-dasharray="1 5" opacity=".48"/><path fill="#ffeac8" d="M20 4L26 23L20 20L14 23Z"/><path d="M14 23L20 36L26 23"/></svg></button><div class=zoom><button id=plus title="放大"><svg viewBox="0 0 24 24"><path d="M4 12H20M12 4V20"/></svg></button><button id=minus title="缩小"><svg viewBox="0 0 24 24"><path d="M4 12H20"/></svg></button></div><span id=alt></span></aside>
 <div class=credit><a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a></div><footer><article><div class=location aria-live=polite><h1>威尼斯全城</h1><em>Venezia</em></div>
 <div class=actions><button id=places aria-expanded=false aria-controls=destinations><svg viewBox="0 0 24 24"><path d="M3 5L9 3L15 5L21 3V19L15 21L9 19L3 21Z M9 3V19M15 5V21"/></svg>选择地点<svg viewBox="0 0 24 24"><path d="M5 15L12 8L19 15"/></svg></button>
