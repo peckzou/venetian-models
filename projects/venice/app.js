@@ -226,6 +226,16 @@ export const places=[
  ['水城天际线','Bacino di San Marco',225,9,139,627,-.106,.326],
  ['里亚托市集','Mercato di Rialto',83,2.67,-351,11.85,-.629,.108]]
 let yaw=-.27,angle=.782,distance=838,az=yaw,el=angle,range=838,day=false,index=0,stamp='',force=true
+const picker=$('#places')
+function showPlaces(open){
+ $('footer').classList.toggle('open',open)
+ picker.setAttribute('aria-expanded',String(open))
+}
+picker.onclick=()=>showPlaces(picker.getAttribute('aria-expanded')!=='true')
+document.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('nav,#places'))showPlaces(false)
+})
+matchMedia('(max-width:880px)').addEventListener('change',()=>showPlaces(false))
 const buttons=places.map(([zh,en],i)=>{
 let b=document.createElement('button');b.textContent=zh;b.title=en;b.onclick=()=>go(i);$('nav').append(b);return b})
 let transition=null,atPreset=true
@@ -240,6 +250,7 @@ function selectRide(active){
  document.body.classList.toggle('aboard',active)
 }
 function board(){
+ showPlaces(false)
  previous=index
  transition=null
  atPreset=false
@@ -264,6 +275,8 @@ function rideView(boat){
 
 onresize=()=>{let portrait=W<H;resize();force=true;if(atPreset&&(index===0||portrait!==(W<H)))go(index,true)}
 function go(i,first=false){
+ if(picker.offsetWidth && $('nav').contains(document.activeElement))picker.focus()
+ showPlaces(false)
  if(riding){
   selectRide(false)
   first=true
@@ -327,7 +340,7 @@ function draw(now){
  water.visible=false;R.setRenderTarget(life.mirrorBase);R.render(scene,mirror);R.setRenderTarget(null);water.visible=true
  water.material=mask;R.setRenderTarget(cacheRT);R.render(scene,cam);R.setRenderTarget(null);water.material=seaMaterial
  U.eye.value.copy(cam.position);U.rayM.value.extractRotation(cam.matrixWorld).multiply(cam.projectionMatrixInverse)}
- $('#north').style.transform='rotate('+yaw+'rad)'
+ $('#north svg').style.transform='rotate('+yaw+'rad)'
  $('#alt').textContent=Math.round(y)+' m';stamp=key;force=false
  }
  if(y<=85){life.reflection(mirror);R.render(still,screenCamera)}else R.render(scene,cam)
@@ -362,22 +375,54 @@ canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(clamp(e.deltaY,-400,400)*.0
 canvas.ondblclick=e=>{manual();pan(W/2-e.x,(H/2-e.y)/Math.max(.55,Math.sin(el)));scale(.57)}
 $('#plus').onclick=()=>scale(.733);$('#minus').onclick=()=>scale(1.364)
 $('#reset').onclick=()=>go(0)
-$('#sun').onclick=()=>{day=!day;$('#sun').classList.toggle('selected',!day);$('#sun span').textContent=day?'日间':'黄昏'}
+$('#sun').onclick=()=>{
+ const sun=$('#sun')
+ day=!day
+ sun.classList.toggle('day',day)
+ sun.title=day?'切换至黄昏':'切换至日间'
+ sun.setAttribute('aria-label',sun.title)
+ $('#sun span').textContent=day?'日间':'黄昏'
+}
 $('#north').onclick=()=>{if(riding){look=0;pitch=.103;return}manual();az=0}
 if(!document.fullscreenEnabled)$('#full').remove()
 else $('#full').onclick=async()=>{
  try{
   if(document.fullscreenElement)await document.exitFullscreen()
   else await document.documentElement.requestFullscreen()
- }catch{document.body.classList.toggle('clean')}
+ }catch{$('#full').title='浏览器无法切换全屏'}
+}
+document.addEventListener('fullscreenchange',()=>{
+ const active=!!document.fullscreenElement
+ $('#full').title=active?'退出全屏':'全屏'
+ $('#full path').setAttribute('d',active?'M4 9H9V4M15 4V9H20M20 15H15V20M9 20V15H4':'M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15')
+})
+function toggleUI(){
+ showPlaces(false)
+ const hidden=document.body.classList.toggle('clean')
+ $('#hide').title=hidden?'显示界面 (H)':'隐藏界面 (H)'
+ $('#hide').setAttribute('aria-pressed',String(hidden))
 }
 onkeydown=e=>{
  if(e.target.tagName==='INPUT')return
- if(e.key==='Escape'&&riding)go(previous)
+ if(e.key==='Escape'){
+  if(document.body.classList.contains('clean'))toggleUI()
+  else if(picker.getAttribute('aria-expanded')==='true'){showPlaces(false);picker.focus()}
+  else if(riding)go(previous)
+  return
+ }
  if(['w','a','s','d','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();pan(({a:42,d:-42,ArrowLeft:42,ArrowRight:-42})[e.key]||0,({w:42,s:-42,ArrowUp:42,ArrowDown:-42})[e.key]||0)}
 if(e.key==='p'||e.key==='P')$('#pause').click()
-if(e.key==='h'||e.key=='H')document.body.classList.toggle('clean');if(e.key=='0')go(0);if(e.key=='+')scale(.77);if(e.key=='-')scale(1.3)}
-$('#hide').onclick=()=>document.body.classList.toggle('clean')
+if(e.key==='h'||e.key=='H')toggleUI();if(e.key=='0')go(0);if(e.key=='+')scale(.77);if(e.key=='-')scale(1.3)}
+$('#hide').onclick=toggleUI
 requestAnimationFrame(draw)
 
 installSound(() => ({position: cam.position, yaw, day: U.sun.value, riding}), places)
+
+const slider=$('.volume input')
+if(slider){
+ const level=document.createElement('output')
+ slider.after(level)
+ const update=()=>level.value=slider.value
+ slider.addEventListener('input',update)
+ update()
+}
