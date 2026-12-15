@@ -1,3 +1,4 @@
+import {installSound} from '../../audio/venice.js'
 import {stage} from './living.js'
 import * as T from 'three'
 import {scene,parts,lights,stats,local,rioAngle} from './city.js'
@@ -298,3 +299,5 @@ if(e.key==='p'||e.key==='P')$('#pause').click()
 if(e.key==='h'||e.key=='H')document.body.classList.toggle('clean');if(e.key=='0')go(0);if(e.key=='+')scale(.77);if(e.key=='-')scale(1.3)}
 $('#hide').onclick=()=>document.body.classList.toggle('clean')
 requestAnimationFrame(draw)
+
+installSound(() => ({position: cam.position, yaw, day: U.sun.value}), places)

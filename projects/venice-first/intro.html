@@ -20,9 +20,14 @@ article{margin-bottom:21px}small{font:13px sans-serif;letter-spacing:.055em;marg
 @media(max-width:1020px){small{display:none}nav button{font-size:13px;padding:0 13px}}
 @media(max-width:700px){header{gap:7px;top:3.5%}header>svg{width:28px}strong{font-size:15px;letter-spacing:.18em}button{width:34px;height:34px}svg{width:17px}#sun{padding:0 11px}#north{width:41px;height:41px}#north svg{width:31px;height:31px}nav{width:100%;display:grid;grid-template-columns:repeat(3,1fr);border-radius:21px}nav button{font-size:12px;height:34px;padding:0 2px}article{margin-bottom:13px}em{font-size:15px}aside{top:31%}}
 @media(max-height:530px){header{top:3%}footer{bottom:3%}h1{font-size:21px}em{font-size:14px}article{margin-bottom:6px}aside{top:22%}nav button{padding:0 8px}}
+#sound[hidden],#sound .waves,#sound[aria-pressed=true] .mute{display:none}
+#sound[aria-pressed=true] .waves{display:block}
+#sound[aria-pressed=true]{background:#ffefce;color:#203432}
+@media(max-width:560px){#sound{position:absolute;top:51px;left:0}}
 </style><canvas></canvas>
 <header><svg viewBox="0 0 48 48"><path d="M3 35Q12 31 22 35T45 35M7 40Q13 37 22 40T41 40M8 33V22H34V34M11 22V18H31V22M12 18Q12 9 21 8Q30 9 30 18M18 18Q18 10 21 8Q24 10 24 18M21 8V3M19 5H23M12 32V26Q14 23 16 26V32M20 33V26Q22 23 24 26V34M28 34V26Q30 23 32 26V34M36 34V14H42V34M35 14L39 4L43 14ZM39 17V20"/></svg><strong>VENEZIA</strong>
 
+<button id=sound aria-pressed="false" title="开启环境音" aria-label="开启环境音"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="mute" d="M16 10L21 15M16 15L21 10"/><path class="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button>
 <button id=sun title="切换日间与黄昏"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5"/></svg><span>日间</span></button>
 <button id=reset title="回到全城"><svg viewBox="0 0 24 24"><path d="M3 4V10H9M3 10A9 9 0 1 1 5 18"/></svg></button>
 <button id=full title="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button></header>

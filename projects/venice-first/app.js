@@ -1,3 +1,4 @@
+import {installSound} from '../../audio/venice.js'
 import * as T from 'three'
 import {scene,parts,lights,stats,warp} from './city.js'
 const $=s=>document.querySelector(s),canvas=$('canvas'),R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'}),cam=new T.PerspectiveCamera(43,1,.23,10000),mirror=cam.clone(),V=T.Vector3
@@ -200,3 +201,5 @@ $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():docu
 onkeydown=e=>{if(['w','a','s','d','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();pan(({a:42,d:-42,ArrowLeft:42,ArrowRight:-42})[e.key]||0,({w:42,s:-42,ArrowUp:42,ArrowDown:-42})[e.key]||0)}
 if(e.key=='0')go(0);if(e.key=='+')scale(.77);if(e.key=='-')scale(1.3)}
 requestAnimationFrame(draw)
+
+installSound(() => ({position: cam.position, yaw, day: U.sun.value}), places)

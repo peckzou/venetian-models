@@ -13,3 +13,7 @@ Venezia.blend 包含分区网格、固定相机、材质、灯光和水面，可
 
 ## 源码
 Node.js 22+，在此目录执行 npm ci 和 npm run build 构建网页。执行 node export.js 再运行 blender -b -P blender_scene.py 可重建 Blender 工程。执行 node glb.js 导出 GLB。三种格式共用 city.js 生成的城市几何。
+
+## 环境音
+
+点击扬声器开启或关闭声音。镜头位置、朝向、昼夜决定混音和声像，后台标签页会暂停播放。音频由程序合成，使用多层 Flite 语音模拟远处交谈。重新构建请保留仓库根目录的 audio 文件夹。

@@ -65,3 +65,7 @@ blender -b -P blender_scene.py
 - 源码压缩包只附带已构建的网页。两份大型模型提供单独下载，也可以用上面的命令生成。
 
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [OpenFreeMap](https://openfreemap.org/) · [OpenMapTiles](https://openmaptiles.org/)。Three.js 的 MIT 许可见 [THREE-LICENSE.txt](THREE-LICENSE.txt)。
+
+## 环境音
+
+点击扬声器开启或关闭声音。镜头位置、朝向、昼夜决定混音和声像，后台标签页会暂停播放。音频由程序合成，使用多层 Flite 语音模拟远处交谈。重新构建请保留仓库根目录的 audio 文件夹。
