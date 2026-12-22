@@ -17,3 +17,4 @@ for project in venice-first venice flight; do
 done
 (cd projects/atlas && bash build.sh)
 cp projects/atlas/dist/*.html projects/atlas/preview.jpg _site/atlas/
+cp audio/Venice-sound.mp3 _site/venice/

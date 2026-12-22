@@ -1,5 +1,7 @@
 # 交互式场景
 
+[项目合集与历史工程](https://github.com/peckzou/venetian-models/releases/tag/collection-v1) · [整站离线包](https://github.com/peckzou/venetian-models/releases/download/collection-v1/venetian-models-pages.zip) · [城堡离线版](https://github.com/peckzou/venetian-models/releases/download/collection-v1/Castle.zip) · [威尼斯环境音试听](https://peckzou.github.io/venetian-models/venice/Venice-sound.mp3)
+
 [乘贡多拉游大运河](https://peckzou.github.io/venetian-models/venice/#ride) · [下载新版水城工程与模型](https://github.com/peckzou/venetian-models/releases/tag/v1.4.0) · [早期静态模型](https://github.com/peckzou/venetian-models/releases/tag/v1.0.0)
 
 | 项目 | 场景 |
